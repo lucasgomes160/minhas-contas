@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="apple-touch-icon" href="icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><title>Parar a maconha</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F4F2EE;--tile:#fff;--line:#E7E3DC;--chip:#F0EEE9;--ink:#1F2328;--soft:#6B6F76;--navy:#1F3A5F;--navy2:#2B4A75;--acc:#1F3A5F;--sand:#E9DFCF;--sand-ink:#4E3B1C;--fin:#E3EFE7;--fin-ink:#2A6B47;--ok:#2A6B47;--warn:#8A5A00;--bad:#A8322B;--shadow:0 1px 2px rgba(31,35,40,.04),0 14px 28px -18px rgba(31,35,40,.22);color-scheme:light dark}
+@media (prefers-color-scheme:dark){:root{--bg:#111418;--tile:rgba(255,255,255,.045);--line:rgba(255,255,255,.08);--chip:rgba(255,255,255,.07);--ink:#ECEEF1;--soft:#929BA8;--navy:#2B4468;--navy2:#1A2638;--acc:#9DB4D6;--sand:#2B2720;--sand-ink:#E8D9BF;--fin:rgba(124,196,154,.13);--fin-ink:#8FD0A9;--ok:#8FD0A9;--warn:#E3B25E;--bad:#F08A80;--shadow:0 20px 40px -24px rgba(0,0,0,.6)}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14.5px/1.5 "Plus Jakarta Sans",system-ui,sans-serif;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+main{max-width:480px;margin:0 auto;padding:20px 16px 40px;display:flex;flex-direction:column;gap:14px}
+h1{font-weight:800;font-size:30px;line-height:34px;letter-spacing:-.03em;margin:0}
+.eyebrow{font-size:13px;font-weight:500;color:var(--soft)}
+.tile{background:var(--tile);border-radius:24px;box-shadow:var(--shadow);padding:20px}
+.sec{font-weight:700;font-size:15.5px;margin:0 0 10px}
+.hero{background:linear-gradient(135deg,var(--navy2),var(--navy));color:#fff;border-radius:24px;padding:22px 20px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;right:-30px;top:-30px;width:130px;height:130px;border-radius:50%;background:rgba(255,255,255,.08)}
+.hero .k{font-size:13px;font-weight:600;opacity:.85}
+.hero .v{font-weight:800;font-size:56px;line-height:58px;letter-spacing:-.03em}
+.hero .s{font-size:14px;font-weight:600;opacity:.9}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.m{background:var(--chip);border-radius:16px;padding:12px 14px}
+.m .l{font-size:12px;font-weight:600;color:var(--soft)}
+.m .n{font-size:22px;font-weight:800;letter-spacing:-.02em}
+.sand{background:var(--sand);color:var(--sand-ink);border-radius:20px;padding:14px 18px;font-size:13.5px;font-weight:500;margin:0}
+.fin{background:var(--fin);color:var(--fin-ink);border-radius:20px;padding:14px 18px;font-size:13.5px;font-weight:600;margin:0}
+.note{font-size:13px;color:var(--soft);margin:0}
+.btn{min-height:48px;width:100%;border:0;border-radius:12px;font:700 15px "Plus Jakarta Sans",sans-serif;cursor:pointer}
+.btn.hi{background:var(--navy);color:#fff}.btn.ghost{background:var(--chip);color:var(--ink)}
+.row{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.dt{font-weight:800;font-size:15px;min-width:46px}
+.nm{font-weight:600}.sb{font-size:13px;color:var(--soft)}
+.pill{display:inline-block;font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:999px;background:var(--chip);color:var(--soft)}
+.pill.bad{background:color-mix(in srgb,var(--bad) 14%,transparent);color:var(--bad)}
+.pill.ok{background:color-mix(in srgb,var(--ok) 14%,transparent);color:var(--ok)}
+.bar{height:10px;border-radius:999px;background:var(--chip);overflow:hidden}.bar i{display:block;height:100%;background:var(--ok);border-radius:999px}
+input{width:100%;height:46px;border:0;background:var(--chip);border-radius:12px;padding:0 14px;font:500 16px "Plus Jakarta Sans",sans-serif;color:var(--ink)}
+.chart{display:flex;align-items:flex-end;gap:4px;height:150px;margin-top:8px}
+.chart div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:4px}
+.chart b{display:block;width:100%;background:var(--acc);border-radius:6px 6px 2px 2px;min-height:2px}
+.chart b.hot{background:var(--bad)}
+.chart span{font-size:10.5px;color:var(--soft);font-weight:600}
+.chart em{font-style:normal;font-size:10px;font-weight:700;color:var(--soft)}
+.err{color:var(--bad);font-size:13px;font-weight:600;margin:0}
+</style></head><body><main><a href="index.html" style="display:inline-block;margin:4px 0 8px;font-weight:700;color:inherit;text-decoration:none">‹ Minhas Contas</a>
+<header><div class="eyebrow">Plano pessoal · desde 26/11/2026</div><h1>Parar a maconha</h1></header>
+
+<section class="hero" id="contador"><div class="k">Dias sem comprar</div><div class="v" id="dias">0</div><div class="s" id="poupado">R$ 0 ficaram com você</div></section>
+
+<section class="tile" id="mapa"><h2 class="sec">Quanto foi em 2026</h2>
+<div class="g2"><div class="m"><div class="l">Total no ano</div><div class="n">R$ 2.843</div></div><div class="m"><div class="l">Trabalho pago</div><div class="n">16 dias</div></div></div>
+<div class="chart" id="chart"></div>
+<p class="note" style="margin-top:10px">Pix aos dealers no Itaú, Inter e PicPay, mais juros dos empréstimos do PicPay. Pelo mês da compra. Vermelho: acima de R$ 300.</p></section>
+
+<p class="sand"><b>Esse dinheiro pagaria</b> a fatura do cartão de dezembro inteira (R$ 1.634) e ainda sobrariam R$ 1.209. Ou 74% do cheque especial de hoje.</p>
+
+<section class="tile" id="metas"><h2 class="sec">Metas</h2>
+<div class="row"><span class="dt">1</span><div style="flex:1"><div class="nm">Dezembro com R$ 0</div><div class="sb">Nenhuma compra no mês. Comprado em dez: <b id="gdez">R$ 0</b></div></div></div>
+<div class="row"><span class="dt">2</span><div style="flex:1"><div class="nm">30 dias seguidos</div><div class="sb" id="m30">Até 26/12</div><div class="bar" style="margin-top:6px"><i id="b30" style="width:0"></i></div></div></div>
+<div class="row"><span class="dt">3</span><div style="flex:1"><div class="nm">90 dias e R$ 1.360 guardados</div><div class="sb" id="m90">Até 24/02/2027. É o valor de 3 meses no ritmo atual (R$ 453/mês).</div><div class="bar" style="margin-top:6px"><i id="b90" style="width:0"></i></div></div></div>
+</section>
+
+<section class="tile" id="risco"><h2 class="sec">Dias de risco em dezembro</h2>
+<div class="row"><span class="dt">01/12</span><div><div class="nm">Salário</div><div class="sb">No mesmo dia, pague as contas antes de qualquer outra coisa.</div></div></div>
+<div class="row"><span class="dt">15/12</span><div><div class="nm">Quinzena</div><div class="sb">O aluguel sai no dia 16. Não sobra para extra.</div></div></div>
+<div class="row"><span class="dt">18/12</span><div><div class="nm">13º + férias</div><div class="sb">Cerca de R$ 4.700 entram de uma vez, com tempo livre em casa. <span class="pill bad">maior risco</span></div></div></div>
+</section>
+
+<section class="tile" id="gatilhos"><h2 class="sec">Gatilho e o que fazer</h2>
+<div class="row"><div><div class="nm">Noite de bar</div><div class="sb">Bar e compra caem no mesmo dia (19/11, 21/08). Vá com valor fechado e volte de Uber já pedido.</div></div></div>
+<div class="row"><div><div class="nm">Crédito rápido no app</div><div class="sb">Em 28/10, o Pix ao dealer saiu 36 min depois do empréstimo. Desative a oferta no PicPay.</div></div></div>
+<div class="row"><div><div class="nm">Chave Pix salva</div><div class="sb">Apague os contatos e os favoritos dos dealers nos dois bancos. Mais atrito, menos impulso.</div></div></div>
+<div class="row"><div><div class="nm">Quarto à noite</div><div class="sb">Saia antes da hora em que a vontade vem. Combine algo fora de casa.</div></div></div>
+</section>
+
+<section class="tile" id="registro"><h2 class="sec">Registro</h2>
+<p class="note" style="margin-bottom:10px">Comprou? Registre sem culpa. O contador volta a zero, mas o histórico conta.</p>
+<input id="valor" inputmode="decimal" placeholder="Valor da compra, ex.: 110" aria-label="Valor da compra">
+<p class="err" id="erro" hidden>Informe um valor maior que zero.</p>
+<div class="g2" style="margin-top:10px"><button class="btn ghost" id="reg">Registrar compra</button><button class="btn hi" id="ini">Recomeçar hoje</button></div>
+<div id="hist" style="margin-top:8px"></div>
+</section>
+
+<p class="fin">Apoio: leve estes números para a terapia. O CAPS AD do SUS também atende de graça, sem encaminhamento.</p>
+<p class="note" id="aviso">Os registros ficam só neste aparelho.</p>
+</main>
+<script>
+const MES=[['jan',395],['fev',400],['mar',100],['abr',113.45],['mai',140],['jun',24.94],['jul',180],['ago',130],['set',515],['out',344.75],['nov',500]];
+const DIA=453/30.4, KEY='parar.v1';
+const brl=v=>'R$ '+Math.round(v).toLocaleString('pt-BR');
+const max=Math.max(...MES.map(m=>m[1]));
+document.getElementById('chart').innerHTML=MES.map(([m,v])=>`<div><em>${v?Math.round(v):''}</em><b class="${v>300?'hot':''}" style="height:${v/max*110}px"></b><span>${m}</span></div>`).join('');
+let S={inicio:'2026-11-26',compras:[]},ok=true;
+try{const j=localStorage.getItem(KEY);if(j)S=JSON.parse(j)}catch(e){ok=false}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){ok=false}};
+const hoje=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const dias=(a,b)=>Math.max(0,Math.round((new Date(b+'T12:00')-new Date(a+'T12:00'))/864e5));
+const dm=s=>s.slice(8)+'/'+s.slice(5,7);
+function render(){
+ const d=dias(S.inicio,hoje());
+ document.getElementById('dias').textContent=d;
+ document.getElementById('poupado').textContent=brl(d*DIA)+' ficaram com você';
+ const dez=S.compras.filter(c=>c.data.startsWith('2026-12')).reduce((s,c)=>s+c.valor,0);
+ document.getElementById('gdez').textContent=brl(dez);
+ const p=(n,t)=>Math.min(100,Math.round(n/t*100))+'%';
+ document.getElementById('b30').style.width=p(d,30);document.getElementById('b90').style.width=p(d,90);
+ document.getElementById('m30').textContent=d>=30?'Meta batida':`${d} de 30 dias`;
+ document.getElementById('m90').textContent=d>=90?'Meta batida':`${d} de 90 dias · ${brl(d*DIA)} de R$ 1.360`;
+ document.getElementById('hist').innerHTML=S.compras.slice(-5).reverse().map(c=>`<div class="row"><span class="dt">${dm(c.data)}</span><span class="nm" style="flex:1">Compra</span><span class="nm">${brl(c.valor)}</span></div>`).join('');
+ document.getElementById('aviso').textContent=ok?'Os registros ficam só neste aparelho.':'Este navegador não deixa salvar os registros.';
+}
+document.getElementById('reg').addEventListener('click',()=>{
+ const v=parseFloat(String(document.getElementById('valor').value).replace(/\./g,'').replace(',','.'));
+ const e=document.getElementById('erro');
+ if(!v||v<=0){e.hidden=false;return}
+ e.hidden=true;S.compras.push({data:hoje(),valor:v});S.inicio=hoje();document.getElementById('valor').value='';save();render()});
+document.getElementById('valor').addEventListener('input',()=>document.getElementById('erro').hidden=true);
+document.getElementById('ini').addEventListener('click',()=>{S.inicio=hoje();save();render()});
+render();
+</script></body></html>
