@@ -19,7 +19,8 @@ button,input,select{font-family:inherit}
 .tt{flex:1;min-width:0}.eyebrow{font-size:13px;font-weight:500;color:var(--soft)}
 h1{font-weight:800;font-size:28px;line-height:32px;letter-spacing:-.03em;margin:0}
 .body{flex:1;overflow-y:auto;padding:4px 16px 20px;display:flex;flex-direction:column;gap:14px}
-.body>*{flex:none}
+.body>*,.col>*{flex:none}
+.col{display:contents}
 .tile{background:var(--tile);border:1px solid var(--tile-line);border-radius:24px;box-shadow:var(--shadow);padding:18px 20px}
 .sec{font-weight:700;font-size:15.5px;margin:0 0 4px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
 .sec small{font-size:13px;font-weight:600;color:var(--soft)}
@@ -44,7 +45,7 @@ h1{font-weight:800;font-size:28px;line-height:32px;letter-spacing:-.03em;margin:
 .seg{display:flex;gap:8px}
 .seg button{flex:1;min-height:42px;background:var(--chip);border:0;border-radius:999px;font:600 13.5px "Plus Jakarta Sans";color:var(--soft);cursor:pointer}
 .seg .on{background:var(--navy);color:#fff}
-.nav{margin:0 12px 12px;height:68px;border-radius:24px;background:var(--side);border:1px solid var(--tile-line);box-shadow:var(--shadow);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-items:center;flex:none;padding:0 4px}
+.nav{margin:0 12px 12px;height:68px;border-radius:24px;background:var(--side);border:1px solid var(--tile-line);box-shadow:var(--shadow);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:center;flex:none;padding:0 4px}
 .nav button{display:flex;flex-direction:column;align-items:center;gap:3px;min-height:54px;justify-content:center;margin:0 2px;background:none;border:0;border-radius:12px;color:var(--soft);font:600 11px "Plus Jakarta Sans";cursor:pointer}
 .nav button.on{color:var(--acc);background:var(--chip)}
 .field{display:flex;flex-direction:column;gap:5px}
@@ -58,7 +59,8 @@ h1{font-weight:800;font-size:28px;line-height:32px;letter-spacing:-.03em;margin:
 .bar{height:8px;border-radius:999px;background:var(--chip);overflow:hidden}.bar i{display:block;height:100%;border-radius:999px;background:var(--acc)}
 .note{font-size:13px;color:var(--soft);margin:0}
 .err{font-size:13px;font-weight:600;color:var(--bad);margin:0}
-.tl{display:grid;grid-template-columns:62px 1fr 92px;align-items:center;gap:8px;min-height:44px;border-bottom:1px solid var(--line);font-size:13.5px}
+.tl{display:grid;grid-template-columns:62px 1fr 92px;align-items:center;gap:8px;min-height:44px;padding:8px 0;border-bottom:1px solid var(--line);font-size:13.5px}
+.tl .sb{margin-top:4px;font-size:12px}
 .tl:last-child{border-bottom:0}
 .tl .b{height:10px;border-radius:999px;background:var(--chip);position:relative}
 .tl .b i{position:absolute;top:0;bottom:0;border-radius:999px}
@@ -68,12 +70,15 @@ h1{font-weight:800;font-size:28px;line-height:32px;letter-spacing:-.03em;margin:
 .tag{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.04em;padding:2px 8px;border-radius:6px;margin-right:6px;vertical-align:1px}
 .tag.e{background:var(--ok);color:#fff}.tag.s{background:var(--chip);color:var(--bad)}
 .vl.e{color:var(--ok)}.vl.s{color:var(--bad)}
-/* Tela grande (PC): menu na lateral e cartões em 2 colunas. Celular fica igual. */
+/* Tela grande (PC): menu na lateral; cada tela tem 2 ou 3 colunas (.col). No celular .col some e a ordem fica a mesma. */
 @media (min-width:900px){
-#app{max-width:1200px;display:grid;grid-template-columns:232px minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
+#app{max-width:1600px;display:grid;grid-template-columns:232px minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
 .top{grid-column:2;grid-row:1;padding:28px 28px 12px}
-.body{grid-column:2;grid-row:2;display:block;columns:2 340px;column-gap:16px;padding:4px 28px 28px}
-.body>*{break-inside:avoid;margin:0 0 16px}
+.body{grid-column:2;grid-row:2;display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px;align-items:start;align-content:start;padding:4px 28px 28px}
+.body>.err{grid-column:1/-1}
+.col{display:flex;flex-direction:column;gap:16px;min-width:0}
+.col.narrow{max-width:560px}
+.nm{white-space:normal}
 .nav{grid-column:1;grid-row:1/3;height:auto;margin:20px 0 20px 20px;display:flex;flex-direction:column;align-items:stretch;gap:4px;padding:14px 10px}
 .nav button{flex-direction:row;justify-content:flex-start;gap:12px;min-height:48px;margin:0;padding:0 14px;font-size:14px}
 }
@@ -203,7 +208,7 @@ function resumoMes(ym){
 // ---- telas ----
 const ICON={pagar:'<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h4"/>',resumo:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',rumo:'<path d="M4 19l5-6 4 3 7-9"/><path d="M15 7h5v5"/>',metas:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/>',itens:'<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>'};
 const svg=k=>`<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[k]}</svg>`;
-const NAVS=[['pagar','Meu mês'],['rumo','Rumo'],['metas','Desejos'],['itens','Contas']];
+const NAVS=[['pagar','Meu mês'],['resumo','Balanço'],['rumo','Rumo'],['metas','Desejos'],['itens','Contas']];
 const nav=()=>`<nav class="nav" aria-label="Principal">${NAVS.map(([k,n])=>`<button data-a="go" data-t="${k}" class="${ui.tela===k?'on':''}">${svg(k)}<span>${n}</span></button>`).join('')}</nav>`;
 const shell=(eb,h,body)=>`<header class="top"><div class="tt"><div class="eyebrow">${eb}</div><h1>${h}</h1></div></header><main class="body">${canSave?'':'<p class="err">Este navegador não deixa salvar. Use Exportar na aba Contas.</p>'}${body}</main>${nav()}`;
 const tagCert=it=>it.cert==='confirmado'?'':`<span class="pill ${it.cert==='a confirmar'?'warn':''}">${it.cert}</span>`;
@@ -219,44 +224,44 @@ function telaPagar(){
  const st=fim==null?['','']:fim<-LIMITE?['bad','Não ok: passa do limite do cheque especial']:fim<0?['warn','Atenção: termina o mês no cheque especial']:fora>0?['warn','Ok, mas teve gasto fora do plano']:['ok','Ok: dentro do plano'];
  const row=it=>{const m=marca(ym,it.id),e=it.tipo==='e';return `<div class="row ${e?'in':''} ${m?'done':''}"><input type="checkbox" ${m?'checked':''} data-a="tog" data-id="${it.id}" aria-label="${e?'Recebi':'Paguei'} ${esc(it.nome)}"><span class="mid"><span class="nm"><span class="tag ${e?'e':'s'}">${e?'ENTRADA':'SAÍDA'}</span>${esc(it.nome)}</span><span class="sb">Dia ${it.dia}${it.nota?' · '+esc(it.nota):''} ${tagCert(it)}</span></span>${e?`<input class="vin" style="color:var(--ok)" data-in="real" data-id="${it.id}" inputmode="decimal" aria-label="Valor recebido" placeholder="+${it.valor==null?'[valor]':String(it.valor).replace('.',',')}" value="${m?String(m.valor).replace('.',','):''}">`:`<span class="vl s">${it.valor==null?'[a informar]':'− '+brl(m?m.valor:it.valor)}</span>`}</div>`};
  const bloco=(c,tit)=>{const l=its.filter(i=>ciclo(i.dia)===c),le=l.filter(i=>i.tipo==='e'),ls=l.filter(i=>i.tipo==='s'),te=soma(le,i=>i.valor),ts=soma(ls,i=>i.valor);return l.length?`<section class="tile"><h2 class="sec">${tit}</h2><div class="line"><span class="vl e">Entra +${brl0(te)}</span><span class="vl s">Sai −${brl0(ts)}</span></div>${le.map(row).join('')}${ls.map(row).join('')}</section>`:''};
- return shell(`${MESN[+ym.slice(5)-1]} de ${ym.slice(0,4)}`,'Meu mês',`${mesSel()}
+ return shell(`${MESN[+ym.slice(5)-1]} de ${ym.slice(0,4)}`,'Meu mês',`<div class="col">${mesSel()}
  <div class="hero"><div class="k">Saldo previsto no fim do mês</div><div class="v">${fim==null?'—':brl(fim)}</div><div class="s">${st[1]}</div></div>
  <div class="g2"><div class="tile" style="padding:14px 16px"><div class="eyebrow">Recebi (entradas)</div><div class="num" style="color:var(--ok)">+${brl0(rec)}</div><div class="sb">de ${brl0(prevE)} previstos</div></div><div class="tile" style="padding:14px 16px"><div class="eyebrow">Paguei (saídas)</div><div class="num" style="color:var(--bad)">−${brl0(pag)}</div><div class="sb">falta ${brl0(falta)}</div></div></div>
- <a class="sand" href="${MACONHA}">Antes de qualquer Pix: em 2026 foram R$ 2.843 em maconha. Abrir meu plano ›</a>
- ${bloco(1,'Começo do mês')}${bloco(2,'Dia 15/16')}
+ <div class="tile field"><label for="saldo">Saldo do Itaú agora (atualizado em ${S.saldo_em.slice(8)}/${S.saldo_em.slice(5,7)})</label><input id="saldo" data-in="saldo" inputmode="decimal" value="${String(S.saldo).replace('.',',')}"><p class="note">A previsão parte deste número. Atualize quando abrir o app do banco.</p></div>
+ <a class="sand" href="${MACONHA}">Antes de qualquer Pix: em 2026 foram R$ 2.843 em maconha. Abrir meu plano ›</a></div>
+ ${bloco(1,'Começo do mês')?`<div class="col">${bloco(1,'Começo do mês')}</div>`:''}<div class="col">${bloco(2,'Dia 15/16')}
  <section class="tile"><h2 class="sec">Fora do plano <small>${brl(fora)}</small></h2>${ex.map(x=>`<div class="row"><span class="mid"><span class="nm">${esc(x.nome)}</span><span class="sb">${x.data.slice(8)}/${x.data.slice(5,7)}</span></span><span class="vl">${brl(x.valor)}</span><button class="btn ghost" style="width:44px;min-height:36px" data-a="delx" data-id="${x.id}" aria-label="Apagar ${esc(x.nome)}">×</button></div>`).join('')}
  <div class="g2" style="margin-top:8px"><div class="field"><input id="x-nome" placeholder="O que foi" aria-label="O que foi"></div><div class="field"><input id="x-valor" inputmode="decimal" placeholder="R$ 0,00" aria-label="Valor"></div></div>
- ${ui.erro?`<p class="err" style="margin-top:6px">${ui.erro}</p>`:''}<button class="btn ghost" style="margin-top:10px" data-a="extra">Registrar gasto</button></section>
- <div class="tile field"><label for="saldo">Saldo do Itaú agora (atualizado em ${S.saldo_em.slice(8)}/${S.saldo_em.slice(5,7)})</label><input id="saldo" data-in="saldo" inputmode="decimal" value="${String(S.saldo).replace('.',',')}"></div>`)}
+ ${ui.erro?`<p class="err" style="margin-top:6px">${ui.erro}</p>`:''}<button class="btn ghost" style="margin-top:10px" data-a="extra">Registrar gasto</button></section></div>`)}
 
 function telaResumo(){
  const ym=ui.ym,r=resumoMes(ym),sp=r2(r.prevE-r.prevS),sr=r2(r.realE-r.realS);
  const cats={};r.its.filter(i=>i.tipo==='s').forEach(i=>{const m=marca(ym,i.id);if(m)cats[i.cat]=r2((cats[i.cat]||0)+m.valor)});
  if(r.extras.length)cats['Fora do plano']=r2(r.extras.reduce((s,x)=>s+x.valor,0));
  const cl=Object.entries(cats).sort((a,b)=>b[1]-a[1]),mx=cl.length?cl[0][1]:1;
- return shell('Previsto e realizado',MESN[+ym.slice(5)-1],`${mesSel()}
+ return shell('Previsto e realizado','Balanço de '+MESN[+ym.slice(5)-1].toLowerCase(),`<div class="col">${mesSel()}
  <section class="tile"><div class="line"><span class="sb" style="flex:1"></span><span class="sb" style="width:96px;text-align:right">Previsto</span><span class="sb" style="width:96px;text-align:right">Realizado</span></div>
  <div class="line"><span style="flex:1;font-weight:600">Entrou</span><span style="width:96px;text-align:right">${brl0(r.prevE)}</span><span style="width:96px;text-align:right;font-weight:700">${brl0(r.realE)}</span></div>
  <div class="line"><span style="flex:1;font-weight:600">Saiu</span><span style="width:96px;text-align:right">${brl0(r.prevS)}</span><span style="width:96px;text-align:right;font-weight:700">${brl0(r.realS)}</span></div>
  <div class="line" style="border-top:1px solid var(--line)"><span style="flex:1;font-weight:700">Sobrou</span><span style="width:96px;text-align:right;color:${sp<0?'var(--bad)':'var(--ok)'}">${brl0(sp)}</span><span class="num" style="width:96px;text-align:right;font-size:17px;color:${sr<0?'var(--bad)':'var(--ok)'}">${brl0(sr)}</span></div>
  <p class="note">Realizado conta só o que você marcou e os gastos fora do plano.</p></section>
- <section class="tile"><h2 class="sec">Fora do plano <small>${brl(r.extras.reduce((s,x)=>s+x.valor,0))}</small></h2>${r.extras.length?r.extras.map(x=>`<div class="row"><span class="mid"><span class="nm">${esc(x.nome)}</span><span class="sb">${x.data.slice(8)}/${x.data.slice(5,7)}</span></span><span class="vl">${brl(x.valor)}</span><button class="btn ghost" style="width:44px;min-height:36px" data-a="delx" data-id="${x.id}" aria-label="Apagar ${esc(x.nome)}">×</button></div>`).join(''):'<p class="note">Nada registrado. Se gastou e não registrou, o resumo mente.</p>'}</section>
- <section class="tile"><h2 class="sec">Saiu por categoria</h2>${cl.length?cl.map(([k,v])=>`<div class="line"><span>${k}</span><span style="font-weight:700">${brl(v)}</span></div><div class="bar"><i style="width:${Math.round(v/mx*100)}%;${k==='Fora do plano'?'background:var(--bad)':''}"></i></div>`).join(''):'<p class="note">Nada pago ainda neste mês.</p>'}</section>`)}
+ <section class="tile"><h2 class="sec">Fora do plano <small>${brl(r.extras.reduce((s,x)=>s+x.valor,0))}</small></h2>${r.extras.length?r.extras.map(x=>`<div class="row"><span class="mid"><span class="nm">${esc(x.nome)}</span><span class="sb">${x.data.slice(8)}/${x.data.slice(5,7)}</span></span><span class="vl">${brl(x.valor)}</span><button class="btn ghost" style="width:44px;min-height:36px" data-a="delx" data-id="${x.id}" aria-label="Apagar ${esc(x.nome)}">×</button></div>`).join(''):'<p class="note">Nada registrado. Se gastou e não registrou, o resumo mente.</p>'}</section></div>
+ <div class="col"><section class="tile"><h2 class="sec">Saiu por categoria</h2>${cl.length?cl.map(([k,v])=>`<div class="line"><span>${k}</span><span style="font-weight:700">${brl(v)}</span></div><div class="bar"><i style="width:${Math.round(v/mx*100)}%;${k==='Fora do plano'?'background:var(--bad)':''}"></i></div>`).join(''):'<p class="note">Nada pago ainda neste mês. Marque as contas em Meu mês.</p>'}</section></div>`)}
 
 function telaRumo(){
  const P=projecao(),dez=fimMes(P,'2026-12'),ok=saidaVermelho(P),ud=ultimaDivida(),dv=dividaRestante(),tot=r2(Object.values(dv).reduce((s,v)=>s+v,0));
- const meses=[...new Set(P.map(p=>p.ym))].slice(0,10);
+ const meses=[...new Set(P.map(p=>p.ym))].filter(m=>m>=hoje().slice(0,7));
  const vals=meses.map(m=>fimMes(P,m)),mx=Math.max(...vals.map(Math.abs),1);
+ const es=(m,t)=>itensDe(m).filter(i=>i.tipo===t).reduce((s,i)=>s+(i.valor||0),0);
  const minC=P.reduce((a,p)=>p.saldo<a.saldo?p:a,P[0]);
  const tag={'2026-12':'13º + férias','2027-01':'salário menor'};if(ud)tag[ud]=(tag[ud]?tag[ud]+' · ':'')+'última dívida';
- return shell('Previsão honesta','Quando fico ok',`
+ return shell('Previsão honesta','Quando fico ok',`<div class="col">
  <section class="tile"><div class="eyebrow">2026 fecha em</div><div class="ans" style="color:${dez<0?'var(--bad)':'var(--ok)'}">${dez==null?'—':brl(dez)}</div><p class="note">${dez==null?'':dez<0?'No vermelho. O 13º e as férias não bastam com os gastos atuais.':(ok&&ok>'2027-01'?'Positivo, se nada sair do plano. Mas o salário menor de janeiro te leva de volta ao cheque especial até '+ymTxt(ymAdd(ok,-1))+'. Guarde a sobra de dezembro.':'Fora do vermelho, se nada sair do plano.')}</p></section>
  <div class="g2"><div class="tile" style="padding:14px 16px"><div class="eyebrow">Sai do vermelho de vez</div><div class="num">${ok?ymTxt(ok):'depois de dez/27'}</div></div><div class="tile" style="padding:14px 16px"><div class="eyebrow">Dívidas zeradas</div><div class="num">${ud?ymTxt(ymAdd(ud,1)):'—'}</div></div></div>
  <p class="sand" style="margin:0">Ponto mais apertado: ${brl(minC.saldo)} em ${ymTxt(minC.ym)} (${minC.c===1?'começo do mês':'dia 15/16'}). Limite do cheque especial: ${brl0(LIMITE)}.</p>
- <section class="tile"><h2 class="sec">Todos os próximos meses</h2><div class="line sb"><span style="width:56px">Mês</span><span style="flex:1;text-align:right">Entra</span><span style="flex:1;text-align:right">Sai</span><span style="flex:1;text-align:right">Saldo fim</span></div>${[...new Set(P.map(p=>p.ym))].filter(m=>m>='2026-12').map(m=>{const it=itensDe(m),en=it.filter(i=>i.tipo==='e').reduce((s,i)=>s+(i.valor||0),0),sa=it.filter(i=>i.tipo==='s').reduce((s,i)=>s+(i.valor||0),0),f=fimMes(P,m),lo=Math.min(...P.filter(p=>p.ym===m).map(p=>p.saldo));return `<div class="line" style="border-top:1px solid var(--line)"><span style="width:56px;font-weight:700">${ymTxt(m)}</span><span class="vl e" style="flex:1;text-align:right">+${brl0(en)}</span><span class="vl s" style="flex:1;text-align:right">−${brl0(sa)}</span><span style="flex:1;text-align:right;font-weight:800;color:${f<0?'var(--bad)':'var(--ok)'}">${brl0(f)}</span></div>`}).join('')}<p class="note" style="margin-top:8px">Saldo fim já soma o saldo de hoje e tudo o que ainda não foi marcado.</p></section>
- <section class="tile"><h2 class="sec">Saldo no fim de cada mês</h2>${meses.map((m,i)=>{const v=vals[i],w=Math.round(Math.abs(v)/mx*50);return `<div class="tl"><span style="font-weight:700">${ymTxt(m)}</span><span class="b"><i style="${v<0?`right:50%;width:${w}%;background:var(--bad)`:`left:50%;width:${w}%;background:var(--ok)`}"></i></span><span style="text-align:right;font-weight:700;color:${v<0?'var(--bad)':'var(--ok)'}">${brl0(v)}</span></div>${tag[m]?`<div class="sb" style="margin:-6px 0 4px 70px">${tag[m]}</div>`:''}`}).join('')}</section>
  <section class="tile"><h2 class="sec">Dívidas que faltam <small>${brl(tot)}</small></h2>${Object.entries(dv).map(([k,v])=>`<div class="line"><span>${esc(k)}</span><span style="font-weight:700">${brl(v)}</span></div>`).join('')}<div class="line"><span>Cheque especial hoje</span><span style="font-weight:700">${brl(Math.max(0,-S.saldo))}</span></div></section>
- <p class="note">A previsão supõe zero gasto fora do plano. Cada R$ 100 em maconha ou bar sai direto do saldo de cada mês desta lista.</p>`)}
+ <p class="note">A previsão supõe zero gasto fora do plano. Cada R$ 100 em maconha ou bar sai direto do saldo de cada mês desta lista.</p></div>
+ <div class="col"><section class="tile"><h2 class="sec">Mês a mês <small>saldo no fim</small></h2>${meses.map((m,i)=>{const v=vals[i],w=Math.round(Math.abs(v)/mx*50);return `<div class="tl"><span style="font-weight:700">${ymTxt(m)}</span><div><div class="b"><i style="${v<0?`right:50%;width:${w}%;background:var(--bad)`:`left:50%;width:${w}%;background:var(--ok)`}"></i></div><div class="sb">entra +${brl0(es(m,'e'))} · sai −${brl0(es(m,'s'))}${tag[m]?' · '+tag[m]:''}</div></div><span style="text-align:right;font-weight:800;color:${v<0?'var(--bad)':'var(--ok)'}">${brl0(v)}</span></div>`}).join('')}<p class="note" style="margin-top:8px">Saldo fim já soma o saldo de hoje e tudo o que ainda não foi marcado.</p></section></div>`)}
 
 function reservaTotal(){return r2((S.reserva.guardado||0)+Object.entries(S.marcas).filter(([k])=>k.endsWith('|reserva')).reduce((s,[,v])=>s+v.valor,0))}
 function telaMetas(){
@@ -266,39 +271,41 @@ function telaMetas(){
  const fe=S.desejos.filter(d=>d.feito),tot=r2(ab.reduce((s,d)=>s+(d.valor||0),0)),semv=ab.filter(d=>d.valor==null).length;
  const st=d=>{if(d.valor==null)return '<span class="pill warn">sem valor</span>';if(!d.data)return '<span class="pill">em aberto</span>';const f=fimMes(P,d.data);if(f==null)return '';return f-d.valor>=0?'<span class="pill ok">cabe</span>':'<span class="pill bad">não cabe ainda</span>'};
  const row=d=>`<div class="row"><input type="checkbox" data-a="comprei" data-id="${d.id}" aria-label="Comprei ${esc(d.nome)}"><button class="mid" style="background:none;border:0;padding:0;text-align:left;color:inherit;font:inherit;cursor:pointer" data-a="dedit" data-id="${d.id}"><span class="nm" style="white-space:normal">${esc(d.nome)}</span><span class="sb">${d.data?ymTxt(d.data):'sem data'} ${st(d)}</span></button><input class="vin" data-in="dval" data-id="${d.id}" inputmode="decimal" placeholder="[valor]" value="${d.valor==null?'':String(d.valor).replace('.',',')}" aria-label="Valor de ${esc(d.nome)}"></div>`;
- return shell('O que eu quero comprar','Desejos',`
- <section class="tile"><h2 class="sec">Reserva fixa <small>meta ${brl0(S.reserva.meta)}</small></h2>
- <div class="line"><span>Guardado</span><span class="num">${brl(rt)}</span></div><div class="bar"><i style="width:${Math.min(100,Math.round(rt/S.reserva.meta*100))}%;background:var(--ok)"></i></div>
- <div class="field" style="margin-top:12px"><label for="resmes">Guardar todo mês, no dia 16</label><input id="resmes" data-in="resmes" inputmode="decimal" placeholder="[a informar]" value="${ri&&ri.valor!=null?String(ri.valor).replace('.',','):''}"></div>
- <p class="note" style="margin-top:8px">Aparece na aba Pagar como conta do dia 15/16. Marcou como paga, soma aqui. Reserva não é desejo: não usa.</p></section>
+ return shell('O que eu quero comprar','Desejos',`<div class="col">
  <section class="tile"><h2 class="sec">Minha lista <small>${brl0(tot)}${semv?' + '+semv+' sem valor':''}</small></h2>${ab.length?ab.map(row).join(''):'<p class="note">Lista vazia.</p>'}
  <p class="note" style="margin-top:8px">"Cabe" = o saldo previsto no fim daquele mês paga o item. Toque no nome para mudar a data.</p></section>
  <section class="tile"><h2 class="sec">Adicionar</h2><div class="field"><input id="d-nome" placeholder="O que é (ex.: 2 calças)" aria-label="O que é"></div>
  <div class="g2" style="margin-top:10px"><div class="field"><input id="d-valor" inputmode="decimal" placeholder="R$ (opcional)" aria-label="Valor"></div><div class="field"><input id="d-data" type="month" aria-label="Mês (vazio = em aberto)"></div></div>
  ${ui.erro?`<p class="err" style="margin-top:6px">${ui.erro}</p>`:''}<button class="btn hi" style="margin-top:10px" data-a="adddes">Adicionar à lista</button></section>
- ${fe.length?`<section class="tile"><h2 class="sec">Já comprei</h2>${fe.map(d=>`<div class="row done"><input type="checkbox" checked data-a="comprei" data-id="${d.id}" aria-label="Desmarcar ${esc(d.nome)}"><span class="mid"><span class="nm">${esc(d.nome)}</span><span class="sb">${d.feito_em?d.feito_em.slice(8)+'/'+d.feito_em.slice(5,7):''}</span></span><span class="vl">${d.valor==null?'':brl(d.valor)}</span></div>`).join('')}</section>`:''}`)}
+</div><div class="col">
+ <section class="tile"><h2 class="sec">Reserva fixa <small>meta ${brl0(S.reserva.meta)}</small></h2>
+ <div class="line"><span>Guardado</span><span class="num">${brl(rt)}</span></div><div class="bar"><i style="width:${Math.min(100,Math.round(rt/S.reserva.meta*100))}%;background:var(--ok)"></i></div>
+ <div class="field" style="margin-top:12px"><label for="resmes">Guardar todo mês, no dia 16</label><input id="resmes" data-in="resmes" inputmode="decimal" placeholder="[a informar]" value="${ri&&ri.valor!=null?String(ri.valor).replace('.',','):''}"></div>
+ <p class="note" style="margin-top:8px">Aparece em Meu mês como conta do dia 15/16. Marcou como paga, soma aqui. Reserva não é desejo: não usa.</p></section>
+ ${fe.length?`<section class="tile"><h2 class="sec">Já comprei</h2>${fe.map(d=>`<div class="row done"><input type="checkbox" checked data-a="comprei" data-id="${d.id}" aria-label="Desmarcar ${esc(d.nome)}"><span class="mid"><span class="nm">${esc(d.nome)}</span><span class="sb">${d.feito_em?d.feito_em.slice(8)+'/'+d.feito_em.slice(5,7):''}</span></span><span class="vl">${d.valor==null?'':brl(d.valor)}</span></div>`).join('')}</section>`:''}</div>`)}
 function telaDEdit(){const d=S.desejos.find(x=>x.id===ui.dedit);
- return shell('Editar','Desejo',`<div class="field"><label for="de-nome">O que é</label><input id="de-nome" value="${esc(d.nome)}"></div>
+ return shell('Editar','Desejo',`<div class="col narrow"><div class="field"><label for="de-nome">O que é</label><input id="de-nome" value="${esc(d.nome)}"></div>
  <div class="g2"><div class="field"><label for="de-valor">Valor</label><input id="de-valor" inputmode="decimal" placeholder="[a informar]" value="${d.valor==null?'':String(d.valor).replace('.',',')}"></div><div class="field"><label for="de-data">Mês (vazio = em aberto)</label><input id="de-data" type="month" value="${d.data||''}"></div></div>
- ${ui.erro?`<p class="err">${ui.erro}</p>`:''}<button class="btn hi" data-a="dsalvar">Salvar</button><button class="btn ghost" data-a="dcancel">Cancelar</button><button class="btn ghost" data-a="dexcluir" style="color:var(--bad)">Excluir</button>`)}
+ ${ui.erro?`<p class="err">${ui.erro}</p>`:''}<button class="btn hi" data-a="dsalvar">Salvar</button><button class="btn ghost" data-a="dcancel">Cancelar</button><button class="btn ghost" data-a="dexcluir" style="color:var(--bad)">Excluir</button></div>`)}
 
 function telaItens(){
  if(ui.edit)return telaEdit();
  const grp=[['Renda','Entradas'],['Casa','Casa'],['Fixo','Fixos'],['Dia a dia','Dia a dia'],['Cartão','Cartão'],['Reserva','Reserva'],['Dívida','Dívidas']];
- return shell('Tudo que entra e sai','Contas',`${grp.map(([k,n])=>`<section class="tile"><h2 class="sec">${n}</h2>${S.itens.filter(i=>i.cat===k).map(i=>`<button class="row" style="width:100%;background:none;border:0;border-bottom:1px solid var(--line);text-align:left;color:inherit;font:inherit;cursor:pointer" data-a="edit" data-id="${i.id}"><span class="mid"><span class="nm">${esc(i.nome)}</span><span class="sb">Dia ${i.dia} · ${ymTxt(i.ini)}${i.fim?(i.fim===i.ini?'':' a '+ymTxt(i.fim)):' em diante'} ${tagCert(i)}</span></span><span class="vl">${i.valor==null?'[a informar]':brl(i.valor)}</span></button>`).join('')||'<p class="note">Nada.</p>'}</section>`).join('')}
+ const g=([k,n])=>`<section class="tile"><h2 class="sec">${n}</h2>${S.itens.filter(i=>i.cat===k).map(i=>`<button class="row" style="width:100%;background:none;border:0;border-bottom:1px solid var(--line);text-align:left;color:inherit;font:inherit;cursor:pointer" data-a="edit" data-id="${i.id}"><span class="mid"><span class="nm">${esc(i.nome)}</span><span class="sb">Dia ${i.dia} · ${ymTxt(i.ini)}${i.fim?(i.fim===i.ini?'':' a '+ymTxt(i.fim)):' em diante'} ${tagCert(i)}</span></span><span class="vl">${i.valor==null?'[a informar]':brl(i.valor)}</span></button>`).join('')||'<p class="note">Nada.</p>'}</section>`;
+ return shell('Tudo que entra e sai','Contas',`<div class="col">${grp.slice(0,3).map(g).join('')}</div><div class="col">${grp.slice(3).map(g).join('')}</div><div class="col">
  <button class="btn hi" data-a="novo">Nova conta ou entrada</button>
- <section class="tile"><h2 class="sec">Backup</h2><div class="g2"><button class="btn ghost" data-a="exportar">Copiar dados</button><button class="btn ghost" data-a="importar">Importar</button></div><input id="imp" type="file" accept="application/json" hidden><div class="field" style="margin-top:10px"><label for="colar">Ou cole aqui os dados copiados</label><input id="colar" placeholder="Cole e toque em Restaurar"></div><button class="btn ghost" style="margin-top:8px" data-a="colar">Restaurar dados colados</button><p class="note" style="margin-top:8px" id="bk">Os dados ficam só neste aparelho. Copie os dados 1 vez por mês e guarde numa nota.</p></section>`)}
+ <section class="tile"><h2 class="sec">Backup</h2><div class="g2"><button class="btn ghost" data-a="exportar">Copiar dados</button><button class="btn ghost" data-a="importar">Importar</button></div><input id="imp" type="file" accept="application/json" hidden><div class="field" style="margin-top:10px"><label for="colar">Ou cole aqui os dados copiados</label><input id="colar" placeholder="Cole e toque em Restaurar"></div><button class="btn ghost" style="margin-top:8px" data-a="colar">Restaurar dados colados</button><p class="note" style="margin-top:8px" id="bk">Os dados ficam só neste aparelho. Copie os dados 1 vez por mês e guarde numa nota.</p></section></div>`)}
 function telaEdit(){
  const e=ui.edit==='novo'?I('','','s',null,1,hoje().slice(0,7),null,'Fixo','confirmado'):S.itens.find(i=>i.id===ui.edit);
  const o=(a,v)=>a.map(x=>`<option ${x===v?'selected':''}>${x}</option>`).join('');
- return shell(ui.edit==='novo'?'Nova':'Editar','Conta',`
+ return shell(ui.edit==='novo'?'Nova':'Editar','Conta',`<div class="col narrow">
  <div class="field"><label for="e-nome">Nome</label><input id="e-nome" value="${esc(e.nome)}"></div>
  <div class="g2"><div class="field"><label for="e-valor">Valor</label><input id="e-valor" inputmode="decimal" value="${e.valor==null?'':String(e.valor).replace('.',',')}" placeholder="[a informar]"></div><div class="field"><label for="e-dia">Dia</label><input id="e-dia" inputmode="numeric" value="${e.dia}"></div></div>
  <div class="g2"><div class="field"><label for="e-tipo">Tipo</label><select id="e-tipo"><option value="s">Saída</option><option value="e" ${e.tipo==='e'?'selected':''}>Entrada</option></select></div><div class="field"><label for="e-cat">Grupo</label><select id="e-cat">${o(['Renda','Casa','Fixo','Cartão','Dia a dia','Reserva','Dívida'],e.cat)}</select></div></div>
  <div class="g2"><div class="field"><label for="e-ini">Começa</label><input id="e-ini" type="month" value="${e.ini}"></div><div class="field"><label for="e-fim">Termina (vazio = sempre)</label><input id="e-fim" type="month" value="${e.fim||''}"></div></div>
  <div class="field"><label for="e-cert">Certeza</label><select id="e-cert">${o(['confirmado','a confirmar','estimado'],e.cert)}</select></div>
  ${ui.erro?`<p class="err">${ui.erro}</p>`:''}
- <button class="btn hi" data-a="salvar">Salvar</button><button class="btn ghost" data-a="cancelar">Cancelar</button>${ui.edit!=='novo'?'<button class="btn ghost" data-a="excluir" style="color:var(--bad)">Excluir</button>':''}`)}
+ <button class="btn hi" data-a="salvar">Salvar</button><button class="btn ghost" data-a="cancelar">Cancelar</button>${ui.edit!=='novo'?'<button class="btn ghost" data-a="excluir" style="color:var(--bad)">Excluir</button>':''}</div>`)}
 
 function render(){const T={pagar:telaPagar,resumo:telaResumo,rumo:telaRumo,metas:telaMetas,itens:telaItens};document.getElementById('app').innerHTML=T[ui.tela]()}
 
