@@ -43,6 +43,12 @@ input{width:100%;height:46px;border:0;background:var(--chip);border-radius:12px;
 .chart span{font-size:10.5px;color:var(--soft);font-weight:600}
 .chart em{font-style:normal;font-size:10px;font-weight:700;color:var(--soft)}
 .err{color:var(--bad);font-size:13px;font-weight:600;margin:0}
+/* Tela grande (PC): cartões em 2 colunas. Celular fica igual. */
+@media (min-width:900px){
+main{max-width:1040px;display:block;columns:2 380px;column-gap:16px;padding:32px 28px 40px}
+main>*{break-inside:avoid;margin-top:0;margin-bottom:16px}
+main>a,main>header,main>.hero{column-span:all}
+}
 </style></head><body><main><a href="index.html" style="display:inline-block;margin:4px 0 8px;font-weight:700;color:inherit;text-decoration:none">‹ Minhas Contas</a>
 <header><div class="eyebrow">Plano pessoal · desde 26/11/2026</div><h1>Parar a maconha</h1></header>
 
