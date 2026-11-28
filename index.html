@@ -16,7 +16,7 @@ body{font-family:"Plus Jakarta Sans",system-ui,sans-serif;color:var(--ink);font-
 button,input,select{font-family:inherit}
 #app{max-width:480px;height:100dvh;margin:0 auto;display:flex;flex-direction:column;overflow:hidden}
 .top{padding:18px 16px 10px;display:flex;align-items:center;gap:12px;flex:none}
-.tt{flex:1;min-width:0}.eyebrow{font-size:13px;font-weight:500;color:var(--soft)}
+.tt{flex:1;min-width:0}.gear{flex:none;width:44px;height:44px;border-radius:999px;border:1px solid var(--tile-line);background:var(--side);color:var(--soft);display:flex;align-items:center;justify-content:center;cursor:pointer}.gear.on{color:var(--acc);background:var(--chip)}.eyebrow{font-size:13px;font-weight:500;color:var(--soft)}
 h1{font-weight:800;font-size:28px;line-height:32px;letter-spacing:-.03em;margin:0}
 .body{flex:1;overflow-y:auto;padding:4px 16px 20px;display:flex;flex-direction:column;gap:14px}
 .body>*,.col>*{flex:none}
@@ -224,11 +224,11 @@ function resumoMes(ym){
  return{prevE:soma(E,i=>i.valor),prevS:soma(Sa,i=>i.valor),realE:soma(E,real),realS:r2(soma(Sa,real)+soma(ex,x=>x.valor)),extras:ex,its}}
 
 // ---- telas ----
-const ICON={pagar:'<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h4"/>',resumo:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',rumo:'<path d="M4 19l5-6 4 3 7-9"/><path d="M15 7h5v5"/>',metas:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/>',itens:'<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',parar:'<circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/>',serasa:'<path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6l8-3z"/><path d="M9 12l2 2 4-4"/>'};
+const ICON={pagar:'<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h4"/>',resumo:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',rumo:'<path d="M4 19l5-6 4 3 7-9"/><path d="M15 7h5v5"/>',metas:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/>',itens:'<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',config:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',parar:'<circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/>',serasa:'<path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6l8-3z"/><path d="M9 12l2 2 4-4"/>'};
 const svg=k=>`<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[k]}</svg>`;
 const NAVS=[['pagar','Mês'],['resumo','Balanço'],['rumo','Rumo'],['metas','Desejos'],['serasa','Serasa'],['parar','Parar'],['itens','Contas']];
 const nav=()=>`<nav class="nav" aria-label="Principal">${NAVS.map(([k,n])=>`<button data-a="go" data-t="${k}" class="${ui.tela===k?'on':''}">${svg(k)}<span>${k==='pagar'?'<b class="nl">Meu mês</b><b class="sn">Mês</b>':n}</span></button>`).join('')}</nav>`;
-const shell=(eb,h,body)=>`<header class="top"><div class="tt"><div class="eyebrow">${eb}</div><h1>${h}</h1></div></header><main class="body">${canSave?'':'<p class="err">Este navegador não deixa salvar. Use Exportar na aba Contas.</p>'}${body}</main>${nav()}`;
+const shell=(eb,h,body)=>`<header class="top"><div class="tt"><div class="eyebrow">${eb}</div><h1>${h}</h1></div><button class="gear ${ui.tela==='config'?'on':''}" data-a="go" data-t="config" aria-label="Configurações" title="Configurações">${svg('config')}</button></header><main class="body">${canSave?'':'<p class="err">Este navegador não deixa salvar. Copie os dados em Configurações (engrenagem no topo).</p>'}${body}</main>${nav()}`;
 const tagCert=it=>it.cert==='confirmado'?'':`<span class="pill ${it.cert==='a confirmar'?'warn':''}">${it.cert}</span>`;
 const mesSel=()=>`<div class="g2"><button class="btn ghost" data-a="mes" data-v="-1">‹ ${ymTxt(ymAdd(ui.ym,-1))}</button><button class="btn ghost" data-a="mes" data-v="1">${ymTxt(ymAdd(ui.ym,1))} ›</button></div>`;
 
@@ -311,12 +311,18 @@ function telaItens(){
  const grp=[['Renda','Entradas'],['Casa','Casa'],['Fixo','Fixos'],['Dia a dia','Dia a dia'],['Cartão','Cartão'],['Reserva','Reserva'],['Dívida','Dívidas']];
  const g=([k,n])=>`<section class="tile"><h2 class="sec">${n}</h2>${S.itens.filter(i=>i.cat===k).map(i=>`<button class="row" style="width:100%;background:none;border:0;border-bottom:1px solid var(--line);text-align:left;color:inherit;font:inherit;cursor:pointer" data-a="edit" data-id="${i.id}"><span class="mid"><span class="nm">${esc(i.nome)}</span><span class="sb">Dia ${i.dia} · ${ymTxt(i.ini)}${i.fim?(i.fim===i.ini?'':' a '+ymTxt(i.fim)):' em diante'} ${tagCert(i)}</span></span><span class="vl">${i.valor==null?'[a informar]':brl(i.valor)}</span></button>`).join('')||'<p class="note">Nada.</p>'}</section>`;
  return shell('Tudo que entra e sai','Contas',`<div class="col">${grp.slice(0,3).map(g).join('')}</div><div class="col">${grp.slice(3).map(g).join('')}</div><div class="col">
- <button class="btn hi" data-a="novo">Nova conta ou entrada</button>
- <section class="tile"><h2 class="sec">Backup</h2><div class="g2"><button class="btn ghost" data-a="exportar">Copiar dados</button><button class="btn ghost" data-a="importar">Importar</button></div><input id="imp" type="file" accept="application/json" hidden><div class="field" style="margin-top:10px"><label for="colar">Ou cole aqui os dados copiados</label><input id="colar" placeholder="Cole e toque em Restaurar"></div><button class="btn ghost" style="margin-top:8px" data-a="colar">Restaurar dados colados</button><p class="note" style="margin-top:8px" id="bk">${LS('sync.url')?'Também ficam salvos na sua conta Google.':'Os dados ficam só neste aparelho.'} Copie os dados 1 vez por mês e guarde numa nota.</p></section>
- <section class="tile"><h2 class="sec">Celular e PC iguais</h2><p class="note">Cole o link do seu Apps Script (termina em /exec). Faça isso em cada aparelho.</p>
+ <button class="btn hi" data-a="novo">Nova conta ou entrada</button></div>`)}
+function telaConfig(){
+ return shell('Sincronização, planilha e backup','Configurações',`<div class="col">
+ <section class="tile"><h2 class="sec">Celular e PC iguais</h2><p class="note">Cole o link de sincronização (está na planilha, botão abaixo). Faça isso uma vez em cada aparelho.</p>
  <div class="field" style="margin-top:8px"><label for="sy-url">Link do Apps Script</label><input id="sy-url" placeholder="https://script.google.com/macros/s/.../exec" value="${esc(LS('sync.url')||'')}"></div>
  <div class="g2" style="margin-top:8px"><button class="btn ghost" data-a="sysave">Salvar e sincronizar</button><button class="btn ghost" data-a="synow">Sincronizar agora</button></div>
- <p class="note" style="margin-top:8px" id="sy">${LS('sync.url')?(syncMsg||'Ligado.'):'Desligado: cada aparelho tem os próprios dados.'}</p></section></div>`)}
+ <p class="note" style="margin-top:8px" id="sy">${LS('sync.url')?(syncMsg||'Ligado.'):'Desligado: cada aparelho tem os próprios dados.'}</p></section>
+ <section class="tile"><h2 class="sec">Planilha no Google</h2><p class="note">Guarda o link de sincronização e as instruções. Fica na pasta Minhas Contas do seu Drive.</p>
+ <div class="g2" style="margin-top:8px"><a class="btn ghost" href="https://docs.google.com/spreadsheets/d/17t7sIh2_JBzMKlxJ5kAOmPAb2N5JQ4Obym2U1lzOKhw/edit" target="_blank" rel="noopener" style="display:flex;align-items:center;justify-content:center;text-decoration:none">Abrir planilha</a><a class="btn ghost" href="https://drive.google.com/drive/folders/1v7eaeHJAVkJ89FDemFEXwHDRbJSwHAi-" target="_blank" rel="noopener" style="display:flex;align-items:center;justify-content:center;text-decoration:none">Abrir pasta</a></div></section>
+</div><div class="col">
+ <section class="tile"><h2 class="sec">Backup</h2><div class="g2"><button class="btn ghost" data-a="exportar">Copiar dados</button><button class="btn ghost" data-a="importar">Importar</button></div><input id="imp" type="file" accept="application/json" hidden><div class="field" style="margin-top:10px"><label for="colar">Ou cole aqui os dados copiados</label><input id="colar" placeholder="Cole e toque em Restaurar"></div><button class="btn ghost" style="margin-top:8px" data-a="colar">Restaurar dados colados</button><p class="note" style="margin-top:8px" id="bk">${LS('sync.url')?'Também ficam salvos na sua conta Google.':'Os dados ficam só neste aparelho.'} Copie os dados 1 vez por mês e guarde numa nota.</p></section>
+</div>`)}
 function telaEdit(){
  const e=ui.edit==='novo'?I('','','s',null,1,hoje().slice(0,7),null,'Fixo','confirmado'):S.itens.find(i=>i.id===ui.edit);
  const o=(a,v)=>a.map(x=>`<option ${x===v?'selected':''}>${x}</option>`).join('');
@@ -376,7 +382,7 @@ function telaParar(){
  <a class="btn hi" href="${MACONHA}\" style="display:flex;align-items:center;justify-content:center;text-decoration:none">Abrir plano completo e registrar</a></div>
  <div class="col"><section class="tile"><h2 class="sec">Gasto por mês <small>total ${brl0(tot)}</small></h2>${meses.map(([m,v])=>`<div class="line"><span style="width:52px;font-weight:700">${m}</span><div class="bar" style="flex:1"><i style="width:${Math.round(v/mx*100)}%;background:${v>300?'var(--bad)':'var(--acc)'}"></i></div><span class="vl" style="width:76px;text-align:right">${brl0(v)}</span></div>`).join('')}
  <p class="note" style="margin-top:8px">Com esse valor, daria para quitar 5 das 6 dívidas do Serasa (somam R$ 2.656; só fica de fora a do cartão Pan).</p></section></div>`)}
-function render(){const T={pagar:telaPagar,parar:telaParar,resumo:telaResumo,rumo:telaRumo,metas:telaMetas,serasa:telaSerasa,itens:telaItens};document.getElementById('app').innerHTML=T[ui.tela]()}
+function render(){const T={pagar:telaPagar,parar:telaParar,resumo:telaResumo,rumo:telaRumo,metas:telaMetas,serasa:telaSerasa,itens:telaItens,config:telaConfig};document.getElementById('app').innerHTML=T[ui.tela]()}
 
 // ---- sincronizar com a planilha do Google (Apps Script) ----
 const LS=k=>{try{return localStorage.getItem(k)}catch(e){return null}},LSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
