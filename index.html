@@ -45,7 +45,7 @@ h1{font-weight:800;font-size:28px;line-height:32px;letter-spacing:-.03em;margin:
 .seg{display:flex;gap:8px}
 .seg button{flex:1;min-height:42px;background:var(--chip);border:0;border-radius:999px;font:600 13.5px "Plus Jakarta Sans";color:var(--soft);cursor:pointer}
 .seg .on{background:var(--navy);color:#fff}
-.nav{margin:0 12px 12px;height:68px;border-radius:24px;background:var(--side);border:1px solid var(--tile-line);box-shadow:var(--shadow);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:center;flex:none;padding:0 4px}
+.nav{margin:0 12px 12px;height:68px;border-radius:24px;background:var(--side);border:1px solid var(--tile-line);box-shadow:var(--shadow);display:grid;grid-template-columns:repeat(6,minmax(0,1fr));align-items:center;flex:none;padding:0 4px}
 .nav button{display:flex;flex-direction:column;align-items:center;gap:3px;min-height:54px;justify-content:center;margin:0 2px;background:none;border:0;border-radius:12px;color:var(--soft);font:600 11px "Plus Jakarta Sans";cursor:pointer}
 .nav button.on{color:var(--acc);background:var(--chip)}
 .field{display:flex;flex-direction:column;gap:5px}
@@ -174,6 +174,20 @@ function migrar5(){if(S.ver>=5)return;
  for(const i of S.itens){i.cert='confirmado';if(/Corrigir|Confirmar|Depende|Pedir acordo|Conferir/.test(i.nota||''))i.nota=''}
  S.ver=5;save()}
 function migrar6(){if(S.ver>=6)return;const r=S.itens.find(x=>x.id==='reserva');if(r&&r.valor==null)r.valor=500;S.ver=6;save()}
+const SERASA=()=>[
+ {id:'s-mp',credor:'Mercado Pago',produto:'Cartão de crédito',venc:'2026-08-18',original:155.16,oferta:116.37,status:'acordo',plano:'mp',nota:'Acordo no app, pagar em 02/12'},
+ {id:'s-will',credor:'Will Financeira',produto:'Cartão de crédito',venc:'2020-12-22',original:33376.36,oferta:232.62,status:'aberta',plano:'will'},
+ {id:'s-nu',credor:'Nu Financeira',produto:'Cartão de crédito',venc:'2021-01-21',original:2337.53,oferta:221.70,status:'aberta',plano:'nu'},
+ {id:'s-ita-san',credor:'Itapeva XI (Santander)',produto:'Renegociação',venc:'2021-03-06',original:14043.34,oferta:914.32,status:'aberta',plano:null},
+ {id:'s-ita-pan',credor:'Itapeva XI (Banco Pan)',produto:'Empréstimo pessoal',venc:'2020-12-27',original:5966.38,oferta:1170.73,status:'aberta',plano:null},
+ {id:'s-ipa',credor:'FIDC Ipanema VI (Banco Pan)',produto:'Cartão de crédito Pan',venc:'2021-02-16',original:4123.68,oferta:1828.46,status:'aberta',plano:null}
+];
+function migrar7(){if(S.ver>=7)return;const m=S.itens.find(x=>x.id==='mp');
+ if(m){m.valor=116.37;m.nome='Mercado Pago (acordo no app)';m.dia=2;m.ini='2026-12';m.fim='2026-12';m.cert='confirmado';m.nota='Acordo feito em 28/11'}
+ else S.itens.push(I('mp','Mercado Pago (acordo no app)','s',116.37,2,'2026-12','2026-12','Dívida','confirmado','Acordo feito em 28/11'));
+ const nv=[I('will','Will Financeira (Serasa)','s',232.62,5,'2027-03','2027-03','Dívida','estimado','Oferta do Serasa em 28/11'),I('nu','Nu Financeira (Serasa)','s',221.70,5,'2027-03','2027-03','Dívida','estimado','Oferta do Serasa em 28/11')];
+ for(const n of nv)if(!S.itens.some(i=>i.id===n.id))S.itens.push(n);
+ if(!S.serasa){S.serasa=SERASA();S.serasa_em='2026-11-28'}S.ver=7;save()}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){canSave=false}}
 
 // ---- regras ----
@@ -206,9 +220,9 @@ function resumoMes(ym){
  return{prevE:soma(E,i=>i.valor),prevS:soma(Sa,i=>i.valor),realE:soma(E,real),realS:r2(soma(Sa,real)+soma(ex,x=>x.valor)),extras:ex,its}}
 
 // ---- telas ----
-const ICON={pagar:'<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h4"/>',resumo:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',rumo:'<path d="M4 19l5-6 4 3 7-9"/><path d="M15 7h5v5"/>',metas:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/>',itens:'<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>'};
+const ICON={pagar:'<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h4"/>',resumo:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',rumo:'<path d="M4 19l5-6 4 3 7-9"/><path d="M15 7h5v5"/>',metas:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/>',itens:'<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',serasa:'<path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6l8-3z"/><path d="M9 12l2 2 4-4"/>'};
 const svg=k=>`<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[k]}</svg>`;
-const NAVS=[['pagar','Meu mês'],['resumo','Balanço'],['rumo','Rumo'],['metas','Desejos'],['itens','Contas']];
+const NAVS=[['pagar','Meu mês'],['resumo','Balanço'],['rumo','Rumo'],['metas','Desejos'],['serasa','Serasa'],['itens','Contas']];
 const nav=()=>`<nav class="nav" aria-label="Principal">${NAVS.map(([k,n])=>`<button data-a="go" data-t="${k}" class="${ui.tela===k?'on':''}">${svg(k)}<span>${n}</span></button>`).join('')}</nav>`;
 const shell=(eb,h,body)=>`<header class="top"><div class="tt"><div class="eyebrow">${eb}</div><h1>${h}</h1></div></header><main class="body">${canSave?'':'<p class="err">Este navegador não deixa salvar. Use Exportar na aba Contas.</p>'}${body}</main>${nav()}`;
 const tagCert=it=>it.cert==='confirmado'?'':`<span class="pill ${it.cert==='a confirmar'?'warn':''}">${it.cert}</span>`;
@@ -307,7 +321,34 @@ function telaEdit(){
  ${ui.erro?`<p class="err">${ui.erro}</p>`:''}
  <button class="btn hi" data-a="salvar">Salvar</button><button class="btn ghost" data-a="cancelar">Cancelar</button>${ui.edit!=='novo'?'<button class="btn ghost" data-a="excluir" style="color:var(--bad)">Excluir</button>':''}</div>`)}
 
-function render(){const T={pagar:telaPagar,resumo:telaResumo,rumo:telaRumo,metas:telaMetas,itens:telaItens};document.getElementById('app').innerHTML=T[ui.tela]()}
+const anos=v=>{const d=new Date(v+'T12:00:00'),h=new Date();return (h-d)/31557600000};
+const dataBR=v=>v.slice(8)+'/'+v.slice(5,7)+'/'+v.slice(0,4);
+function telaSerasa(){
+ const L=S.serasa||[],ST={aberta:['Aberta','bad'],acordo:['Acordo feito','warn'],quitada:['Quitada','ok']};
+ const abertas=L.filter(d=>d.status!=='quitada'),orig=r2(abertas.reduce((s,d)=>s+d.original,0)),of=r2(abertas.reduce((s,d)=>s+d.oferta,0));
+ const rec=L.filter(d=>anos(d.venc)<5),ant=L.filter(d=>anos(d.venc)>=5);
+ const plano=d=>{if(!d.plano)return 'Fora do plano por enquanto';const it=S.itens.find(i=>i.id===d.plano);return it?'No plano: '+ymTxt(it.ini)+', dia '+it.dia:'Fora do plano'};
+ const card=d=>`<div class="row" style="align-items:flex-start;padding:12px 0;min-height:0"><span class="mid"><span class="nm" style="white-space:normal">${esc(d.credor)}</span>
+  <span class="sb">${esc(d.produto)} · venceu ${dataBR(d.venc)}</span>
+  <span class="sb">Original ${brl(d.original)} · ${plano(d)}</span>${d.nota?`<span class="sb">${esc(d.nota)}</span>`:''}
+  <span style="margin-top:6px"><span class="pill ${ST[d.status][1]}">${ST[d.status][0]}</span></span>
+  <div class="seg" style="margin-top:8px">${Object.entries(ST).map(([k,[n]])=>`<button class="${d.status===k?'on':''}" style="min-height:34px;font-size:12px" data-a="sst" data-id="${d.id}" data-v="${k}">${n}</button>`).join('')}</div></span>
+  <span class="vl" style="color:${d.status==='quitada'?'var(--soft)':'var(--ink)'}">${brl(d.oferta)}</span></div>`;
+ return shell('Dívidas no Serasa Limpa Nome','Serasa',`<div class="col">
+ <div class="hero"><div class="k">Para quitar o que falta (ofertas de ${S.serasa_em?dataBR(S.serasa_em):'—'})</div><div class="v">${brl(of)}</div><div class="s">Valor original ${brl(orig)} · ${abertas.length} de ${L.length} em aberto</div></div>
+ <p class="fin">Nome limpo: dívida com mais de 5 anos não suja o nome nem baixa o score. Mas o banco credor pode negar crédito. Antes do financiamento, puxe o Registrato no site do Banco Central.</p>
+ <section class="tile"><h2 class="sec">Ordem</h2>
+ <div class="line"><span>1. Mercado Pago (recente, pode sujar o nome)</span><span class="vl">02/12</span></div>
+ <div class="line"><span>2. Nu e Will (baratas, abrem portas)</span><span class="vl">mar/27</span></div>
+ <div class="line"><span>3. Santander e Pan (só se precisar)</span><span class="vl">feirão</span></div>
+ <p class="note" style="margin-top:6px">Pague à vista e guarde o comprovante. O credor tem até 5 dias úteis para dar baixa.</p></section></div>
+ <div class="col"><section class="tile"><h2 class="sec">Recentes <small>menos de 5 anos</small></h2>${rec.map(card).join('')||'<p class="note">Nenhuma.</p>'}</section>
+ <section class="tile"><h2 class="sec">Antigas <small>mais de 5 anos</small></h2>${ant.map(card).join('')||'<p class="note">Nenhuma.</p>'}</section>
+ <section class="tile"><h2 class="sec">Atualizar ofertas</h2><p class="note">Quando o Serasa mudar um valor, edite a dívida aqui.</p>
+ <div class="field" style="margin-top:8px"><label for="s-sel">Dívida</label><select id="s-sel">${L.map(d=>`<option value="${d.id}">${esc(d.credor)}</option>`).join('')}</select></div>
+ <div class="field" style="margin-top:8px"><label for="s-of">Nova oferta</label><input id="s-of" inputmode="decimal" placeholder="R$ 0,00"></div>
+ <button class="btn ghost" style="margin-top:10px" data-a="sof">Salvar oferta</button></section></div>`)}
+function render(){const T={pagar:telaPagar,resumo:telaResumo,rumo:telaRumo,metas:telaMetas,serasa:telaSerasa,itens:telaItens};document.getElementById('app').innerHTML=T[ui.tela]()}
 
 // ---- eventos ----
 function setMarca(id,val){const it=S.itens.find(i=>i.id===id),k=mk(ui.ym,id);
@@ -342,10 +383,12 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('[data-a]');if(
   ui.edit=null;ui.erro='';save();render()}
  else if(a==='exportar'){const t=JSON.stringify(S);navigator.clipboard.writeText(t).then(()=>{document.getElementById('bk').textContent='Dados copiados. Cole num arquivo ou numa nota.'}).catch(()=>{document.getElementById('bk').textContent='Não deu para copiar neste aparelho.'})}
  else if(a==='importar')document.getElementById('imp').click();
- else if(a==='colar'){try{const j=JSON.parse(document.getElementById('colar').value);if(!Array.isArray(j.itens))throw 0;S=j;migrar();migrar2();migrar3();migrar4();migrar5();migrar6();save();render()}catch(e){document.getElementById('bk').textContent='Dados inválidos. Copie de novo e cole tudo.'}}
+ else if(a==='sst'){const d=S.serasa.find(x=>x.id===id);d.status=v;if(v==='quitada'&&d.plano){const it=S.itens.find(i=>i.id===d.plano);if(it&&!marca(it.ini,it.id))S.marcas[mk(it.ini,it.id)]={valor:d.oferta,em:hoje()}}save();render()}
+ else if(a==='sof'){const d=S.serasa.find(x=>x.id===document.getElementById('s-sel').value),val=num(document.getElementById('s-of').value);if(d&&val>0){d.oferta=val;S.serasa_em=hoje();const it=d.plano&&S.itens.find(i=>i.id===d.plano);if(it)it.valor=val;save();render()}}
+ else if(a==='colar'){try{const j=JSON.parse(document.getElementById('colar').value);if(!Array.isArray(j.itens))throw 0;S=j;migrar();migrar2();migrar3();migrar4();migrar5();migrar6();migrar7();save();render()}catch(e){document.getElementById('bk').textContent='Dados inválidos. Copie de novo e cole tudo.'}}
 });
 document.addEventListener('change',ev=>{const t=ev.target;
- if(t.id==='imp'){const f=t.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const j=JSON.parse(r.result);if(!Array.isArray(j.itens))throw 0;S=j;save();render()}catch(e){document.getElementById('bk').textContent='Arquivo inválido.'}};r.readAsText(f);return}
+ if(t.id==='imp'){const f=t.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const j=JSON.parse(r.result);if(!Array.isArray(j.itens))throw 0;S=j;migrar();migrar2();migrar3();migrar4();migrar5();migrar6();migrar7();save();render()}catch(e){document.getElementById('bk').textContent='Arquivo inválido.'}};r.readAsText(f);return}
  const k=t.dataset&&t.dataset.in;if(!k)return;
  if(k==='saldo'){const v=num(t.value);if(v!=null){S.saldo=v;S.saldo_em=hoje();S.saldo_ts=Date.now()}}
  else if(k==='real'){const v=num(t.value),id=t.dataset.id;if(v!=null){S.marcas[mk(ui.ym,id)]={valor:v,em:hoje()}}}
@@ -354,7 +397,7 @@ document.addEventListener('change',ev=>{const t=ev.target;
  else if(k==='resmes'){const it=S.itens.find(i=>i.id==='reserva');it.valor=num(t.value);if(it.valor!=null)it.cert='confirmado'}
  save();render()});
 
-load();migrar();migrar2();migrar3();migrar4();migrar5();migrar6();
+load();migrar();migrar2();migrar3();migrar4();migrar5();migrar6();migrar7();
 const d0=new Date();ui.ym=hoje().slice(0,7);ui.ciclo=d0.getDate()<15?1:2;
 render();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
