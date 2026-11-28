@@ -192,7 +192,7 @@ function migrar7(){if(S.ver>=7)return;const m=S.itens.find(x=>x.id==='mp');
 const PK='parar.v1';
 function expS(){let p=null;try{p=JSON.parse(localStorage.getItem(PK))}catch(e){}return JSON.stringify(p?Object.assign({},S,{parar:p}):S)}
 function impP(j){if(j.parar){try{localStorage.setItem(PK,JSON.stringify(j.parar))}catch(e){}delete j.parar}return j}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){canSave=false}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));localStorage.setItem('sync.mt',Date.now())}catch(e){canSave=false}syncLater()}
 
 // ---- regras ----
 const ativo=(it,ym)=>ym>=it.ini&&(!it.fim||ym<=it.fim);
@@ -312,7 +312,11 @@ function telaItens(){
  const g=([k,n])=>`<section class="tile"><h2 class="sec">${n}</h2>${S.itens.filter(i=>i.cat===k).map(i=>`<button class="row" style="width:100%;background:none;border:0;border-bottom:1px solid var(--line);text-align:left;color:inherit;font:inherit;cursor:pointer" data-a="edit" data-id="${i.id}"><span class="mid"><span class="nm">${esc(i.nome)}</span><span class="sb">Dia ${i.dia} · ${ymTxt(i.ini)}${i.fim?(i.fim===i.ini?'':' a '+ymTxt(i.fim)):' em diante'} ${tagCert(i)}</span></span><span class="vl">${i.valor==null?'[a informar]':brl(i.valor)}</span></button>`).join('')||'<p class="note">Nada.</p>'}</section>`;
  return shell('Tudo que entra e sai','Contas',`<div class="col">${grp.slice(0,3).map(g).join('')}</div><div class="col">${grp.slice(3).map(g).join('')}</div><div class="col">
  <button class="btn hi" data-a="novo">Nova conta ou entrada</button>
- <section class="tile"><h2 class="sec">Backup</h2><div class="g2"><button class="btn ghost" data-a="exportar">Copiar dados</button><button class="btn ghost" data-a="importar">Importar</button></div><input id="imp" type="file" accept="application/json" hidden><div class="field" style="margin-top:10px"><label for="colar">Ou cole aqui os dados copiados</label><input id="colar" placeholder="Cole e toque em Restaurar"></div><button class="btn ghost" style="margin-top:8px" data-a="colar">Restaurar dados colados</button><p class="note" style="margin-top:8px" id="bk">Os dados ficam só neste aparelho. Copie os dados 1 vez por mês e guarde numa nota.</p></section></div>`)}
+ <section class="tile"><h2 class="sec">Backup</h2><div class="g2"><button class="btn ghost" data-a="exportar">Copiar dados</button><button class="btn ghost" data-a="importar">Importar</button></div><input id="imp" type="file" accept="application/json" hidden><div class="field" style="margin-top:10px"><label for="colar">Ou cole aqui os dados copiados</label><input id="colar" placeholder="Cole e toque em Restaurar"></div><button class="btn ghost" style="margin-top:8px" data-a="colar">Restaurar dados colados</button><p class="note" style="margin-top:8px" id="bk">${LS('sync.url')?'Também ficam na sua planilha do Google.':'Os dados ficam só neste aparelho.'} Copie os dados 1 vez por mês e guarde numa nota.</p></section>
+ <section class="tile"><h2 class="sec">Celular e PC iguais</h2><p class="note">Cole o endereço da sua planilha (o link do Apps Script que termina em /exec). Faça isso em cada aparelho.</p>
+ <div class="field" style="margin-top:8px"><label for="sy-url">Endereço da planilha</label><input id="sy-url" placeholder="https://script.google.com/macros/s/.../exec" value="${esc(LS('sync.url')||'')}"></div>
+ <div class="g2" style="margin-top:8px"><button class="btn ghost" data-a="sysave">Salvar e sincronizar</button><button class="btn ghost" data-a="synow">Sincronizar agora</button></div>
+ <p class="note" style="margin-top:8px" id="sy">${LS('sync.url')?(syncMsg||'Ligado.'):'Desligado: cada aparelho tem os próprios dados.'}</p></section></div>`)}
 function telaEdit(){
  const e=ui.edit==='novo'?I('','','s',null,1,hoje().slice(0,7),null,'Fixo','confirmado'):S.itens.find(i=>i.id===ui.edit);
  const o=(a,v)=>a.map(x=>`<option ${x===v?'selected':''}>${x}</option>`).join('');
@@ -374,6 +378,21 @@ function telaParar(){
  <p class="note" style="margin-top:8px">Com esse valor, daria para quitar 5 das 6 dívidas do Serasa (somam R$ 2.656; só fica de fora a do cartão Pan).</p></section></div>`)}
 function render(){const T={pagar:telaPagar,parar:telaParar,resumo:telaResumo,rumo:telaRumo,metas:telaMetas,serasa:telaSerasa,itens:telaItens};document.getElementById('app').innerHTML=T[ui.tela]()}
 
+// ---- sincronizar com a planilha do Google (Apps Script) ----
+const LS=k=>{try{return localStorage.getItem(k)}catch(e){return null}},LSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+let syncT=null,syncMsg='';
+function syncInfo(m){syncMsg=m;const e=document.getElementById('sy');if(e)e.textContent=m}
+function syncLater(){if(!LS('sync.url'))return;clearTimeout(syncT);syncT=setTimeout(syncNow,1500)}
+async function syncNow(){const url=LS('sync.url');if(!url)return;
+ try{const r=await fetch(url,{cache:'no-store'});const R=await r.json();
+  const at=+LS('sync.at')||0,mt=+LS('sync.mt')||0;
+  if(R.data&&R.upd>at&&R.upd>=mt){LSet('sync.backup',expS());S=impP(R.data);migrar();migrar2();migrar3();migrar4();migrar5();migrar6();migrar7();
+   LSet(KEY,JSON.stringify(S));LSet('sync.at',R.upd);LSet('sync.mt',R.upd);render()}
+  else if(!R.data||mt>at){const upd=mt||Date.now();const w=await fetch(url,{method:'POST',body:JSON.stringify({upd,data:JSON.parse(expS())})});const o=await w.json();if(!o.ok)throw 0;LSet('sync.at',upd);LSet('sync.mt',upd)}
+  syncInfo('Sincronizado às '+new Date().toTimeString().slice(0,5)+'.')}
+ catch(e){syncInfo('Sem conexão com a planilha. Salvo neste aparelho, tenta de novo depois.')}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')syncNow()});
+
 // ---- eventos ----
 function setMarca(id,val){const it=S.itens.find(i=>i.id===id),k=mk(ui.ym,id);
  if(val===false){delete S.marcas[k]}else{S.marcas[k]={valor:val!=null?val:(it.valor||0),em:hoje()}}save();render()}
@@ -407,6 +426,9 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('[data-a]');if(
   ui.edit=null;ui.erro='';save();render()}
  else if(a==='exportar'){const t=expS();navigator.clipboard.writeText(t).then(()=>{document.getElementById('bk').textContent='Dados copiados. Cole num arquivo ou numa nota.'}).catch(()=>{document.getElementById('bk').textContent='Não deu para copiar neste aparelho.'})}
  else if(a==='importar')document.getElementById('imp').click();
+ else if(a==='sysave'){const u=document.getElementById('sy-url').value.trim();if(u&&!/^https:\/\/script\.google\.com\/.+\/exec$/.test(u)){syncInfo('Endereço inválido. Ele começa com https://script.google.com e termina em /exec.');return}
+  if(u){LSet('sync.url',u);LSet('sync.at','0');LSet('sync.mt','0');syncInfo('Sincronizando...');syncNow()}else{try{localStorage.removeItem('sync.url')}catch(e){}syncInfo('Desligado.')}}
+ else if(a==='synow'){syncInfo('Sincronizando...');syncNow()}
  else if(a==='sx'){S.sexta=S.sexta||{};const w=S.sexta[id]=S.sexta[id]||{};w[v]=!w[v];save();render()}
  else if(a==='sst'){const d=S.serasa.find(x=>x.id===id),it=d.plano&&S.itens.find(i=>i.id===d.plano);if(it){const kk=mk(it.ini,it.id);if(v==='quitada'&&!marca(it.ini,it.id))S.marcas[kk]={valor:d.oferta,em:hoje(),auto:1};else if(v!=='quitada'&&S.marcas[kk]&&S.marcas[kk].auto)delete S.marcas[kk]}d.status=v;save();render()}
  else if(a==='sof'){const d=S.serasa.find(x=>x.id===document.getElementById('s-sel').value),val=num(document.getElementById('s-of').value);if(d&&val>0){d.oferta=val;S.serasa_em=hoje();const it=d.plano&&S.itens.find(i=>i.id===d.plano);if(it)it.valor=val;save();render()}}
@@ -424,6 +446,6 @@ document.addEventListener('change',ev=>{const t=ev.target;
 
 load();migrar();migrar2();migrar3();migrar4();migrar5();migrar6();migrar7();
 const d0=new Date();ui.ym=hoje().slice(0,7);ui.ciclo=d0.getDate()<15?1:2;
-render();
+render();syncNow();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script></body></html>

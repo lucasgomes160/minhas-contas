@@ -99,7 +99,7 @@ const max=Math.max(...MES.map(m=>m[1]));
 document.getElementById('chart').innerHTML=MES.map(([m,v])=>`<div><em>${v?Math.round(v):''}</em><b class="${v>300?'hot':''}" style="height:${v/max*110}px"></b><span>${m}</span></div>`).join('');
 let S={inicio:'2026-11-26',compras:[]},ok=true;
 try{const j=localStorage.getItem(KEY);if(j)S=JSON.parse(j)}catch(e){ok=false}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){ok=false}};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));localStorage.setItem('sync.mt',Date.now())}catch(e){ok=false}};
 const hoje=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const dias=(a,b)=>Math.max(0,Math.round((new Date(b+'T12:00')-new Date(a+'T12:00'))/864e5));
 const dm=s=>s.slice(8)+'/'+s.slice(5,7);
