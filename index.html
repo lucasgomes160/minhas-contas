@@ -16,7 +16,7 @@ body{font-family:"Plus Jakarta Sans",system-ui,sans-serif;color:var(--ink);font-
 button,input,select{font-family:inherit}
 #app{max-width:480px;height:100dvh;margin:0 auto;display:flex;flex-direction:column;overflow:hidden}
 .top{padding:18px 16px 10px;display:flex;align-items:center;gap:12px;flex:none}
-.tt{flex:1;min-width:0}.gear{flex:none;width:44px;height:44px;border-radius:999px;border:1px solid var(--tile-line);background:var(--side);color:var(--soft);display:flex;align-items:center;justify-content:center;cursor:pointer}.gear.on{color:var(--acc);background:var(--chip)}.eyebrow{font-size:13px;font-weight:500;color:var(--soft)}
+.tt{flex:1;min-width:0}.body{padding-bottom:84px}.fab{position:fixed;right:20px;bottom:96px;width:60px;height:60px;border-radius:999px;border:0;background:var(--navy);color:#fff;font:400 34px/1 'Plus Jakarta Sans';box-shadow:var(--shadow);cursor:pointer;z-index:20}.fabm{position:fixed;right:20px;bottom:166px;display:flex;flex-direction:column;gap:8px;z-index:20}.fabm button{min-height:48px;padding:0 18px;border-radius:999px;border:1px solid var(--tile-line);background:var(--side);color:var(--ink);font:700 15px 'Plus Jakarta Sans';box-shadow:var(--shadow);cursor:pointer;text-align:right}.fabbg{position:fixed;inset:0;background:rgba(0,0,0,.25);border:0;z-index:19}.gear{flex:none;width:44px;height:44px;border-radius:999px;border:1px solid var(--tile-line);background:var(--side);color:var(--soft);display:flex;align-items:center;justify-content:center;cursor:pointer}.gear.on{color:var(--acc);background:var(--chip)}.eyebrow{font-size:13px;font-weight:500;color:var(--soft)}
 h1{font-weight:800;font-size:28px;line-height:32px;letter-spacing:-.03em;margin:0}
 .body{flex:1;overflow-y:auto;padding:4px 16px 20px;display:flex;flex-direction:column;gap:14px}
 .body>*,.col>*{flex:none}
@@ -73,6 +73,7 @@ h1{font-weight:800;font-size:28px;line-height:32px;letter-spacing:-.03em;margin:
 .vl.e{color:var(--ok)}.vl.s{color:var(--bad)}
 /* Tela grande (PC): menu na lateral; cada tela tem 2 ou 3 colunas (.col). No celular .col some e a ordem fica a mesma. */
 @media (min-width:900px){
+.fab{bottom:28px;right:28px}.fabm{bottom:98px;right:28px}
 #app{max-width:1600px;display:grid;grid-template-columns:232px minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
 .top{grid-column:2;grid-row:1;padding:28px 28px 12px}
 .body{grid-column:2;grid-row:2;display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px;align-items:start;align-content:start;padding:4px 28px 28px}
@@ -201,8 +202,12 @@ const mk=(ym,id)=>ym+'|'+id;
 const marca=(ym,id)=>S.marcas[mk(ym,id)];
 const itensDe=(ym,c)=>S.itens.filter(it=>ativo(it,ym)&&(!c||ciclo(it.dia)===c)).sort((a,b)=>a.dia-b.dia);
 const sinal=it=>it.tipo==='e'?1:-1;
-function projecao(){ // saldo informado + tudo que ainda não foi marcado
- const ini=S.saldo_em.slice(0,7);let s=S.saldo;const out=[];
+const sx=x=>x.tipo==='e'?x.valor:-x.valor;
+function saldoHoje(){const t0=S.saldo_ts||0;let s=S.saldo;
+ for(const [k,m] of Object.entries(S.marcas)){if(!(m.ts>t0))continue;const it=S.itens.find(i=>i.id===k.split('|')[1]);if(it)s+=sinal(it)*m.valor}
+ for(const x of S.extras)if((x.ts||0)>t0)s+=sx(x);return r2(s)}
+function projecao(){ // saldo de hoje (calculado) + tudo que ainda não foi marcado
+ const ini=S.saldo_em.slice(0,7);let s=saldoHoje();const out=[];
  for(let ym=ini;ym<=FIM;ym=ymAdd(ym,1)){
   for(const c of [1,2]){
    for(const it of itensDe(ym,c)){if(marca(ym,it.id)||it.valor==null)continue;s=r2(s+sinal(it)*it.valor)}
@@ -221,49 +226,49 @@ function resumoMes(ym){
  const E=its.filter(i=>i.tipo==='e'),Sa=its.filter(i=>i.tipo==='s');
  const ex=S.extras.filter(x=>x.ym===ym);
  const real=it=>{const m=marca(ym,it.id);return m?m.valor:0};
- return{prevE:soma(E,i=>i.valor),prevS:soma(Sa,i=>i.valor),realE:soma(E,real),realS:r2(soma(Sa,real)+soma(ex,x=>x.valor)),extras:ex,its}}
+ return{prevE:soma(E,i=>i.valor),prevS:soma(Sa,i=>i.valor),realE:r2(soma(E,real)+soma(ex.filter(x=>x.tipo==='e'),x=>x.valor)),realS:r2(soma(Sa,real)+soma(ex.filter(x=>x.tipo!=='e'),x=>x.valor)),extras:ex,its}}
 
 // ---- telas ----
 const ICON={pagar:'<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h4"/>',resumo:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',rumo:'<path d="M4 19l5-6 4 3 7-9"/><path d="M15 7h5v5"/>',metas:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/>',itens:'<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',config:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',parar:'<circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/>',serasa:'<path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6l8-3z"/><path d="M9 12l2 2 4-4"/>'};
 const svg=k=>`<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[k]}</svg>`;
 const NAVS=[['mes','Mês','pagar'],['futuro','Futuro','rumo'],['dividas','Dívidas','serasa'],['parar','Parar','parar']];
 const nav=()=>`<nav class="nav" aria-label="Principal">${NAVS.map(([k,n,ic])=>`<button data-a="go" data-t="${k}" class="${ui.tela===k?'on':''}">${svg(ic)}<span>${n}</span></button>`).join('')}</nav>`;
-const shell=(eb,h,body)=>ui.raw?body:`<header class="top"><div class="tt"><div class="eyebrow">${eb}</div><h1>${h}</h1></div><button class="gear ${ui.tela==='config'||ui.tela==='itens'?'on':''}" data-a="go" data-t="config" aria-label="Configurações" title="Configurações">${svg('config')}</button></header><main class="body">${canSave?'':'<p class="err">Este navegador não deixa salvar. Copie os dados em Configurações (engrenagem no topo).</p>'}${body}</main>${nav()}`;
+const shell=(eb,h,body)=>ui.raw?body:`<header class="top"><div class="tt"><div class="eyebrow">${eb}</div><h1>${h}</h1></div><button class="gear ${ui.tela==='config'||ui.tela==='itens'?'on':''}" data-a="go" data-t="config" aria-label="Configurações" title="Configurações">${svg('config')}</button></header><main class="body">${canSave?'':'<p class="err">Este navegador não deixa salvar. Copie os dados em Configurações (engrenagem no topo).</p>'}${body}</main>${nav()}${ui.tela==='lanc'||ui.edit||ui.dedit?'':fab()}`;
 const tagCert=it=>it.cert==='confirmado'?'':`<span class="pill ${it.cert==='a confirmar'?'warn':''}">${it.cert}</span>`;
 const mesSel=()=>`<div class="g2"><button class="btn ghost" data-a="mes" data-v="-1">‹ ${ymTxt(ymAdd(ui.ym,-1))}</button><button class="btn ghost" data-a="mes" data-v="1">${ymTxt(ymAdd(ui.ym,1))} ›</button></div>`;
 
 function telaPagar(){
  const ym=ui.ym,its=itensDe(ym),P=projecao(),ex=S.extras.filter(x=>x.ym===ym);
  const soma=(a,f)=>r2(a.reduce((s,x)=>s+(f(x)||0),0)),E=its.filter(i=>i.tipo==='e'),Sa=its.filter(i=>i.tipo==='s');
- const rec=soma(E,i=>marca(ym,i.id)?marca(ym,i.id).valor:0),pag=r2(soma(Sa,i=>marca(ym,i.id)?marca(ym,i.id).valor:0)+soma(ex,x=>x.valor));
- const prevE=soma(E,i=>i.valor),prevS=soma(Sa,i=>i.valor),falta=soma(Sa.filter(i=>!marca(ym,i.id)),i=>i.valor),fora=soma(ex,x=>x.valor);
- const novos=soma(ex.filter(x=>(x.ts||0)>(S.saldo_ts||0)),x=>x.valor);
- let fim=fimMes(P,ym);if(fim!=null)fim=r2(fim-novos);
+ const exS=ex.filter(x=>x.tipo!=='e'),exE=ex.filter(x=>x.tipo==='e');
+ const rec=r2(soma(E,i=>marca(ym,i.id)?marca(ym,i.id).valor:0)+soma(exE,x=>x.valor)),pag=r2(soma(Sa,i=>marca(ym,i.id)?marca(ym,i.id).valor:0)+soma(exS,x=>x.valor));
+ const prevE=soma(E,i=>i.valor),prevS=soma(Sa,i=>i.valor),falta=soma(Sa.filter(i=>!marca(ym,i.id)),i=>i.valor),fora=soma(exS,x=>x.valor);
+ const fim=fimMes(P,ym),sh=saldoHoje();
  const st=fim==null?['','']:fim<-LIMITE?['bad','Não ok: passa do limite do cheque especial']:fim<0?['warn','Atenção: termina o mês no cheque especial']:fora>0?['warn','Ok, mas teve gasto fora do plano']:['ok','Ok: dentro do plano'];
- const row=it=>{const m=marca(ym,it.id),e=it.tipo==='e';return `<div class="row ${e?'in':''} ${m?'done':''}"><input type="checkbox" ${m?'checked':''} data-a="tog" data-id="${it.id}" aria-label="${e?'Recebi':'Paguei'} ${esc(it.nome)}"><span class="mid"><span class="nm"><span class="tag ${e?'e':'s'}">${e?'ENTRADA':'SAÍDA'}</span>${esc(it.nome)}</span><span class="sb">Dia ${it.dia}${it.nota?' · '+esc(it.nota):''} ${tagCert(it)}</span></span>${e?`<input class="vin" style="color:var(--ok)" data-in="real" data-id="${it.id}" inputmode="decimal" aria-label="Valor recebido" placeholder="+${it.valor==null?'[valor]':String(it.valor).replace('.',',')}" value="${m?String(m.valor).replace('.',','):''}">`:`<span class="vl s">${it.valor==null?'[a informar]':'− '+brl(m?m.valor:it.valor)}</span>`}</div>`};
+ const row=it=>{const m=marca(ym,it.id),e=it.tipo==='e';return `<div class="row ${e?'in':''} ${m?'done':''}"><input type="checkbox" ${m?'checked':''} data-a="tog" data-id="${it.id}" aria-label="${e?'Recebi':'Paguei'} ${esc(it.nome)}"><button class="mid" style="background:none;border:0;padding:0;text-align:left;color:inherit;font:inherit;cursor:pointer" data-a="fedit" data-id="${it.id}"><span class="nm"><span class="tag ${e?'e':'s'}">${e?'ENTRADA':'SAÍDA'}</span>${esc(it.nome)}</span><span class="sb">Dia ${it.dia}${it.nota?' · '+esc(it.nota):''} ${tagCert(it)}</span></button>${e?`<input class="vin" style="color:var(--ok)" data-in="real" data-id="${it.id}" inputmode="decimal" aria-label="Valor recebido" placeholder="+${it.valor==null?'[valor]':String(it.valor).replace('.',',')}" value="${m?String(m.valor).replace('.',','):''}">`:`<span class="vl s">${it.valor==null?'[a informar]':'− '+brl(m?m.valor:it.valor)}</span>`}</div>`};
  const bloco=(c,tit)=>{const l=its.filter(i=>ciclo(i.dia)===c),le=l.filter(i=>i.tipo==='e'),ls=l.filter(i=>i.tipo==='s'),te=soma(le,i=>i.valor),ts=soma(ls,i=>i.valor);return l.length?`<section class="tile"><h2 class="sec">${tit}</h2><div class="line"><span class="vl e">Entra +${brl0(te)}</span><span class="vl s">Sai −${brl0(ts)}</span></div>${le.map(row).join('')}${ls.map(row).join('')}</section>`:''};
  return shell(`${MESN[+ym.slice(5)-1]} de ${ym.slice(0,4)}`,'Meu mês',`<div class="col">${mesSel()}
  <div class="hero"><div class="k">Saldo previsto no fim do mês</div><div class="v">${fim==null?'—':brl(fim)}</div><div class="s">${st[1]}</div></div>
  <div class="g2"><div class="tile" style="padding:14px 16px"><div class="eyebrow">Recebi (entradas)</div><div class="num" style="color:var(--ok)">+${brl0(rec)}</div><div class="sb">de ${brl0(prevE)} previstos</div></div><div class="tile" style="padding:14px 16px"><div class="eyebrow">Paguei (saídas)</div><div class="num" style="color:var(--bad)">−${brl0(pag)}</div><div class="sb">falta ${brl0(falta)}</div></div></div>
- <div class="tile field"><label for="saldo">Saldo do Itaú agora (atualizado em ${S.saldo_em.slice(8)}/${S.saldo_em.slice(5,7)})</label><input id="saldo" data-in="saldo" inputmode="decimal" value="${String(S.saldo).replace('.',',')}"><p class="note">A previsão parte deste número. Atualize quando abrir o app do banco.</p></div>
+ <section class="tile"><div class="line"><span class="eyebrow" style="flex:1">Saldo hoje (calculado)</span><span class="num" style="color:${sh<0?'var(--bad)':'var(--ok)'}">${brl(sh)}</span></div>
+ <p class="note">Parte do saldo conferido em ${S.saldo_em.slice(8)}/${S.saldo_em.slice(5,7)} e soma o que você marca e lança. Confira com o banco quando o número não bater.</p>
+ ${ui.conf?`<div class="field" style="margin-top:10px"><label for="conf">Saldo que aparece no Itaú agora</label><input id="conf" inputmode="decimal" placeholder="Ex.: -3838,64"></div><div class="g2" style="margin-top:8px"><button class="btn hi" data-a="confok">Salvar</button><button class="btn ghost" data-a="conf">Cancelar</button></div>`:`<button class="btn ghost" style="margin-top:10px" data-a="conf">Conferir com o banco</button>`}</section>
  <a class="sand" href="${MACONHA}">Antes de qualquer Pix: em 2026 foram R$ 2.843 em maconha. Abrir meu plano ›</a></div>
  ${bloco(1,'Começo do mês')?`<div class="col">${bloco(1,'Começo do mês')}</div>`:''}<div class="col">${bloco(2,'Dia 15/16')}
- <section class="tile"><h2 class="sec">Fora do plano <small>${brl(fora)}</small></h2>${ex.map(x=>`<div class="row"><span class="mid"><span class="nm">${esc(x.nome)}</span><span class="sb">${x.data.slice(8)}/${x.data.slice(5,7)}</span></span><span class="vl">${brl(x.valor)}</span><button class="btn ghost" style="width:44px;min-height:36px" data-a="delx" data-id="${x.id}" aria-label="Apagar ${esc(x.nome)}">×</button></div>`).join('')}
- <div class="g2" style="margin-top:8px"><div class="field"><input id="x-nome" placeholder="O que foi" aria-label="O que foi"></div><div class="field"><input id="x-valor" inputmode="decimal" placeholder="R$ 0,00" aria-label="Valor"></div></div>
- ${ui.erro?`<p class="err" style="margin-top:6px">${ui.erro}</p>`:''}<button class="btn ghost" style="margin-top:10px" data-a="extra">Registrar gasto</button></section></div>`)}
+ <section class="tile"><h2 class="sec">Lançamentos avulsos <small>fora do plano ${brl(fora)}</small></h2>${ex.length?ex.map(x=>`<button class="row" style="width:100%;background:none;border:0;border-bottom:1px solid var(--line);text-align:left;color:inherit;font:inherit;cursor:pointer" data-a="ledit" data-id="${x.id}"><span class="mid"><span class="nm"><span class="tag ${x.tipo==='e'?'e':'s'}">${x.tipo==='e'?'RECEITA':'DESPESA'}</span>${esc(x.nome)}</span><span class="sb">${x.data.slice(8)}/${x.data.slice(5,7)}</span></span><span class="vl ${x.tipo==='e'?'e':'s'}">${x.tipo==='e'?'+ ':'− '}${brl(x.valor)}</span></button>`).join(''):'<p class="note">Nada lançado. Use o botão + para registrar uma despesa ou receita.</p>'}</section></div>`)}
 
 function telaResumo(){
  const ym=ui.ym,r=resumoMes(ym),sp=r2(r.prevE-r.prevS),sr=r2(r.realE-r.realS);
  const cats={};r.its.filter(i=>i.tipo==='s').forEach(i=>{const m=marca(ym,i.id);if(m)cats[i.cat]=r2((cats[i.cat]||0)+m.valor)});
- if(r.extras.length)cats['Fora do plano']=r2(r.extras.reduce((s,x)=>s+x.valor,0));
+ {const xs=r.extras.filter(x=>x.tipo!=='e');if(xs.length)cats['Avulsos']=r2(xs.reduce((s,x)=>s+x.valor,0))}
  const cl=Object.entries(cats).sort((a,b)=>b[1]-a[1]),mx=cl.length?cl[0][1]:1;
  return shell('Previsto e realizado','Balanço de '+MESN[+ym.slice(5)-1].toLowerCase(),`<div class="col">
  <section class="tile"><h2 class="sec">Balanço do mês</h2><div class="line"><span class="sb" style="flex:1"></span><span class="sb" style="width:96px;text-align:right">Previsto</span><span class="sb" style="width:96px;text-align:right">Realizado</span></div>
  <div class="line"><span style="flex:1;font-weight:600">Entrou</span><span style="width:96px;text-align:right">${brl0(r.prevE)}</span><span style="width:96px;text-align:right;font-weight:700">${brl0(r.realE)}</span></div>
  <div class="line"><span style="flex:1;font-weight:600">Saiu</span><span style="width:96px;text-align:right">${brl0(r.prevS)}</span><span style="width:96px;text-align:right;font-weight:700">${brl0(r.realS)}</span></div>
  <div class="line" style="border-top:1px solid var(--line)"><span style="flex:1;font-weight:700">Sobrou</span><span style="width:96px;text-align:right;color:${sp<0?'var(--bad)':'var(--ok)'}">${brl0(sp)}</span><span class="num" style="width:96px;text-align:right;font-size:17px;color:${sr<0?'var(--bad)':'var(--ok)'}">${brl0(sr)}</span></div>
- <p class="note">Realizado conta só o que você marcou e os gastos fora do plano.</p></section>
- <section class="tile"><h2 class="sec">Saiu por categoria</h2>${cl.length?cl.map(([k,v])=>`<div class="line"><span>${k}</span><span style="font-weight:700">${brl(v)}</span></div><div class="bar"><i style="width:${Math.round(v/mx*100)}%;${k==='Fora do plano'?'background:var(--bad)':''}"></i></div>`).join(''):'<p class="note">Nada pago ainda neste mês. Marque as contas em Meu mês.</p>'}</section></div>`)}
+ <p class="note">Realizado conta só o que você marcou e os lançamentos avulsos.</p></section>
+ <section class="tile"><h2 class="sec">Saiu por categoria</h2>${cl.length?cl.map(([k,v])=>`<div class="line"><span>${k}</span><span style="font-weight:700">${brl(v)}</span></div><div class="bar"><i style="width:${Math.round(v/mx*100)}%;${k==='Avulsos'?'background:var(--bad)':''}"></i></div>`).join(''):'<p class="note">Nada pago ainda neste mês. Marque as contas em Meu mês.</p>'}</section></div>`)}
 
 function telaRumo(){
  const P=projecao(),dez=fimMes(P,'2026-12'),ok=saidaVermelho(P),ud=ultimaDivida(),dv=dividaRestante(),tot=r2(Object.values(dv).reduce((s,v)=>s+v,0));
@@ -286,23 +291,25 @@ function telaMetas(){
  const P=projecao(),ri=S.itens.find(i=>i.id==='reserva'),rt=reservaTotal();
  const ab=S.desejos.filter(d=>!d.feito).sort((a,b)=>(a.data||'9999').localeCompare(b.data||'9999'));
  const fe=S.desejos.filter(d=>d.feito),tot=r2(ab.reduce((s,d)=>s+(d.valor||0),0)),semv=ab.filter(d=>d.valor==null).length;
+ const pm=d=>{if(d.valor==null||!d.data)return '';const n=Math.max(1,(+d.data.slice(0,4)-+hoje().slice(0,4))*12+(+d.data.slice(5,7)-+hoje().slice(5,7)));const f=Math.max(0,d.valor-(d.guardado||0));return f?' · guardar '+brl0(Math.ceil(f/n))+'/mês':''};
  const st=d=>{if(d.valor==null)return '<span class="pill warn">sem valor</span>';if(!d.data)return '<span class="pill">em aberto</span>';const f=fimMes(P,d.data);if(f==null)return '';return f-d.valor>=0?'<span class="pill ok">cabe</span>':'<span class="pill bad">não cabe ainda</span>'};
- const row=d=>`<div class="row"><input type="checkbox" data-a="comprei" data-id="${d.id}" aria-label="Comprei ${esc(d.nome)}"><button class="mid" style="background:none;border:0;padding:0;text-align:left;color:inherit;font:inherit;cursor:pointer" data-a="dedit" data-id="${d.id}"><span class="nm" style="white-space:normal">${esc(d.nome)}</span><span class="sb">${d.data?ymTxt(d.data):'sem data'} ${st(d)}</span></button><input class="vin" data-in="dval" data-id="${d.id}" inputmode="decimal" placeholder="[valor]" value="${d.valor==null?'':String(d.valor).replace('.',',')}" aria-label="Valor de ${esc(d.nome)}"></div>`;
- return shell('O que eu quero comprar','Desejos',`<div class="col">
- <section class="tile"><h2 class="sec">Minha lista <small>${brl0(tot)}${semv?' + '+semv+' sem valor':''}</small></h2>${ab.length?ab.map(row).join(''):'<p class="note">Lista vazia.</p>'}
- <p class="note" style="margin-top:8px">"Cabe" = o saldo previsto no fim daquele mês paga o item. Toque no nome para mudar a data.</p></section>
- <section class="tile"><h2 class="sec">Adicionar</h2><div class="field"><input id="d-nome" placeholder="O que é (ex.: 2 calças)" aria-label="O que é"></div>
- <div class="g2" style="margin-top:10px"><div class="field"><input id="d-valor" inputmode="decimal" placeholder="R$ (opcional)" aria-label="Valor"></div><div class="field"><input id="d-data" type="month" aria-label="Mês (vazio = em aberto)"></div></div>
- ${ui.erro?`<p class="err" style="margin-top:6px">${ui.erro}</p>`:''}<button class="btn hi" style="margin-top:10px" data-a="adddes">Adicionar à lista</button></section>
+ const row=d=>`<div class="row"><input type="checkbox" data-a="comprei" data-id="${d.id}" aria-label="Concluí ${esc(d.nome)}"><button class="mid" style="background:none;border:0;padding:0;text-align:left;color:inherit;font:inherit;cursor:pointer" data-a="dedit" data-id="${d.id}"><span class="nm" style="white-space:normal">${esc(d.nome)}</span><span class="sb">${d.data?'até '+ymTxt(d.data):'sem prazo'}${pm(d)} ${st(d)}</span>${d.valor?`<span class="bar" style="display:block;margin-top:6px"><i style="width:${Math.min(100,Math.round((d.guardado||0)/d.valor*100))}%;background:var(--ok)"></i></span><span class="sb">${brl0(d.guardado||0)} de ${brl0(d.valor)}</span>`:''}</button><span class="vl">${d.valor==null?'[valor]':brl0(d.valor)}</span></div>`;
+ return shell('Objetivos','Desejos',`<div class="col">
+ <section class="tile"><h2 class="sec">Meus objetivos <small>${brl0(tot)}${semv?' + '+semv+' sem valor':''}</small></h2>${ab.length?ab.map(row).join(''):'<p class="note">Lista vazia.</p>'}
+ <p class="note" style="margin-top:8px">"Cabe" = o saldo previsto no fim do prazo paga o objetivo. Toque no objetivo para mudar valor, prazo ou quanto já guardou. Marque quando concluir.</p></section>
+ <section class="tile"><h2 class="sec">Novo objetivo</h2><div class="field"><input id="d-nome" placeholder="O que é (ex.: viagem, notebook, entrada do carro)" aria-label="O que é"></div>
+ <div class="g2" style="margin-top:10px"><div class="field"><input id="d-valor" inputmode="decimal" placeholder="Valor R$ (opcional)" aria-label="Valor"></div><div class="field"><input id="d-data" type="month" aria-label="Prazo (mês)" title="Prazo"></div></div>
+ ${ui.erro?`<p class="err" style="margin-top:6px">${ui.erro}</p>`:''}<button class="btn hi" style="margin-top:10px" data-a="adddes">Adicionar objetivo</button></section>
 </div><div class="col">
- <section class="tile"><h2 class="sec">Reserva fixa <small>meta ${brl0(S.reserva.meta)}</small></h2>
+ <section class="tile"><h2 class="sec">Reserva de emergência <small>meta ${brl0(S.reserva.meta)}</small></h2>
  <div class="line"><span>Guardado</span><span class="num">${brl(rt)}</span></div><div class="bar"><i style="width:${Math.min(100,Math.round(rt/S.reserva.meta*100))}%;background:var(--ok)"></i></div>
  <div class="field" style="margin-top:12px"><label for="resmes">Guardar todo mês, no dia 16</label><input id="resmes" data-in="resmes" inputmode="decimal" placeholder="[a informar]" value="${ri&&ri.valor!=null?String(ri.valor).replace('.',','):''}"></div>
- <p class="note" style="margin-top:8px">Aparece em Meu mês como conta do dia 15/16. Marcou como paga, soma aqui. Reserva não é desejo: não usa.</p></section>
- ${fe.length?`<section class="tile"><h2 class="sec">Já comprei</h2>${fe.map(d=>`<div class="row done"><input type="checkbox" checked data-a="comprei" data-id="${d.id}" aria-label="Desmarcar ${esc(d.nome)}"><span class="mid"><span class="nm">${esc(d.nome)}</span><span class="sb">${d.feito_em?d.feito_em.slice(8)+'/'+d.feito_em.slice(5,7):''}</span></span><span class="vl">${d.valor==null?'':brl(d.valor)}</span></div>`).join('')}</section>`:''}</div>`)}
+ <p class="note" style="margin-top:8px">Objetivo fixo: aparece no Mês como conta do dia 15/16. Marcou como paga, soma aqui. Não é para gastar.</p></section>
+ ${fe.length?`<section class="tile"><h2 class="sec">Concluídos</h2>${fe.map(d=>`<div class="row done"><input type="checkbox" checked data-a="comprei" data-id="${d.id}" aria-label="Desmarcar ${esc(d.nome)}"><span class="mid"><span class="nm">${esc(d.nome)}</span><span class="sb">${d.feito_em?d.feito_em.slice(8)+'/'+d.feito_em.slice(5,7):''}</span></span><span class="vl">${d.valor==null?'':brl(d.valor)}</span></div>`).join('')}</section>`:''}</div>`)}
 function telaDEdit(){const d=S.desejos.find(x=>x.id===ui.dedit);
- return shell('Editar','Desejo',`<div class="col narrow"><div class="field"><label for="de-nome">O que é</label><input id="de-nome" value="${esc(d.nome)}"></div>
- <div class="g2"><div class="field"><label for="de-valor">Valor</label><input id="de-valor" inputmode="decimal" placeholder="[a informar]" value="${d.valor==null?'':String(d.valor).replace('.',',')}"></div><div class="field"><label for="de-data">Mês (vazio = em aberto)</label><input id="de-data" type="month" value="${d.data||''}"></div></div>
+ return shell('Editar','Objetivo',`<div class="col narrow"><div class="field"><label for="de-nome">O que é</label><input id="de-nome" value="${esc(d.nome)}"></div>
+ <div class="g2"><div class="field"><label for="de-valor">Valor</label><input id="de-valor" inputmode="decimal" placeholder="[a informar]" value="${d.valor==null?'':String(d.valor).replace('.',',')}"></div><div class="field"><label for="de-data">Prazo (vazio = sem prazo)</label><input id="de-data" type="month" value="${d.data||''}"></div></div>
+ <div class="field"><label for="de-g">Já guardei</label><input id="de-g" inputmode="decimal" placeholder="R$ 0,00" value="${d.guardado?String(d.guardado).replace('.',','):''}"></div>
  ${ui.erro?`<p class="err">${ui.erro}</p>`:''}<button class="btn hi" data-a="dsalvar">Salvar</button><button class="btn ghost" data-a="dcancel">Cancelar</button><button class="btn ghost" data-a="dexcluir" style="color:var(--bad)">Excluir</button></div>`)}
 
 function telaItens(){
@@ -326,7 +333,7 @@ function telaConfig(){
 function telaEdit(){
  const e=ui.edit==='novo'?I('','','s',null,1,hoje().slice(0,7),null,'Fixo','confirmado'):S.itens.find(i=>i.id===ui.edit);
  const o=(a,v)=>a.map(x=>`<option ${x===v?'selected':''}>${x}</option>`).join('');
- return shell(ui.edit==='novo'?'Nova':'Editar','Conta',`<div class="col narrow">
+ return shell(ui.edit==='novo'?'Nova':'Editar','Conta fixa',`<div class="col narrow">
  <div class="field"><label for="e-nome">Nome</label><input id="e-nome" value="${esc(e.nome)}"></div>
  <div class="g2"><div class="field"><label for="e-valor">Valor</label><input id="e-valor" inputmode="decimal" value="${e.valor==null?'':String(e.valor).replace('.',',')}" placeholder="[a informar]"></div><div class="field"><label for="e-dia">Dia</label><input id="e-dia" inputmode="numeric" value="${e.dia}"></div></div>
  <div class="g2"><div class="field"><label for="e-tipo">Tipo</label><select id="e-tipo"><option value="s">Saída</option><option value="e" ${e.tipo==='e'?'selected':''}>Entrada</option></select></div><div class="field"><label for="e-cat">Grupo</label><select id="e-cat">${o(['Renda','Casa','Fixo','Cartão','Dia a dia','Reserva','Dívida'],e.cat)}</select></div></div>
@@ -384,11 +391,19 @@ function telaParar(){
  <p class="note" style="margin-top:8px">Com esse valor, daria para quitar 5 das 6 dívidas do Serasa (somam R$ 2.656; só fica de fora a do cartão Pan).</p></section></div>`)}
 function blocoDividas(){const dv=dividaRestante(),tot=r2(Object.values(dv).reduce((s,v)=>s+v,0)),ud=ultimaDivida();
  return `<div class="col"><section class="tile"><h2 class="sec">Parcelas e acordos no plano <small>${brl(tot)}</small></h2>${Object.entries(dv).map(([k,v])=>`<div class="line"><span>${esc(k)}</span><span style="font-weight:700">${brl(v)}</span></div>`).join('')}<div class="line"><span>Cheque especial hoje</span><span style="font-weight:700">${brl(Math.max(0,-S.saldo))}</span></div><p class="note" style="margin-top:8px">Parcelas cadastradas em Contas fixas (engrenagem). ${ud?'A última termina em '+ymTxt(ud)+'.':''}</p></section></div>`}
+const fab=()=>ui.fab?`<button class="fabbg" data-a="fab" aria-label="Fechar"></button><div class="fabm"><button data-a="novol" data-v="s">− Despesa</button><button data-a="novol" data-v="e">+ Receita</button><button data-a="novof">↻ Conta fixa (todo mês)</button><button data-a="novoo">◎ Objetivo</button></div><button class="fab" data-a="fab" aria-label="Fechar">×</button>`:`<button class="fab" data-a="fab" aria-label="Adicionar">+</button>`;
+function telaLanc(){const L=ui.lanc,x=L.id?S.extras.find(e=>e.id===L.id):{tipo:L.tipo,nome:'',valor:null,data:hoje()},e=x.tipo==='e';
+ return shell(L.id?'Editar':'Novo lançamento',e?'Receita':'Despesa',`<div class="col narrow">
+ <div class="seg"><button class="${e?'':'on'}" data-a="ltipo" data-v="s">Despesa</button><button class="${e?'on':''}" data-a="ltipo" data-v="e">Receita</button></div>
+ <div class="field"><label for="l-nome">${e?'De onde veio':'O que foi'}</label><input id="l-nome" value="${esc(x.nome)}" placeholder="${e?'Ex.: freela, venda, Pix recebido':'Ex.: mercado, Uber, farmácia'}"></div>
+ <div class="g2"><div class="field"><label for="l-valor">Valor</label><input id="l-valor" inputmode="decimal" placeholder="R$ 0,00" value="${x.valor==null?'':String(x.valor).replace('.',',')}"></div><div class="field"><label for="l-data">Data</label><input id="l-data" type="date" value="${x.data}"></div></div>
+ <p class="note">Lançamento de uma vez só. Se repete todo mês, use Conta fixa.</p>
+ ${ui.erro?`<p class="err">${ui.erro}</p>`:''}<button class="btn hi" data-a="lsalvar">Salvar</button><button class="btn ghost" data-a="lcancel">Cancelar</button>${L.id?'<button class="btn ghost" data-a="lexcluir" style="color:var(--bad)">Excluir</button>':''}</div>`)}
 const corpo=f=>{ui.raw=true;try{return f()}finally{ui.raw=false}};
 function telaMes(){return shell(`${MESN[+ui.ym.slice(5)-1]} de ${ui.ym.slice(0,4)}`,'Meu mês',corpo(telaPagar)+corpo(telaResumo))}
-function telaFuturo(){if(ui.dedit)return telaDEdit();return shell('Previsão, desejos e reserva','Futuro',corpo(telaRumo)+corpo(telaMetas))}
+function telaFuturo(){if(ui.dedit)return telaDEdit();return shell('Previsão e objetivos','Futuro',corpo(telaRumo)+corpo(telaMetas))}
 function telaDividas(){return shell('Serasa, acordos e parcelas','Dívidas',corpo(telaSerasa)+blocoDividas())}
-function render(){const T={mes:telaMes,futuro:telaFuturo,dividas:telaDividas,pagar:telaPagar,parar:telaParar,resumo:telaResumo,rumo:telaRumo,metas:telaMetas,serasa:telaSerasa,itens:telaItens,config:telaConfig};document.getElementById('app').innerHTML=T[ui.tela]()}
+function render(){const T={lanc:telaLanc,mes:telaMes,futuro:telaFuturo,dividas:telaDividas,pagar:telaPagar,parar:telaParar,resumo:telaResumo,rumo:telaRumo,metas:telaMetas,serasa:telaSerasa,itens:telaItens,config:telaConfig};document.getElementById('app').innerHTML=T[ui.tela]()}
 
 // ---- sincronizar com a planilha do Google (Apps Script) ----
 const LS=k=>{try{return localStorage.getItem(k)}catch(e){return null}},LSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
@@ -407,11 +422,28 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 
 // ---- eventos ----
 function setMarca(id,val){const it=S.itens.find(i=>i.id===id),k=mk(ui.ym,id);
- if(val===false){delete S.marcas[k]}else{S.marcas[k]={valor:val!=null?val:(it.valor||0),em:hoje()}}save();render()}
+ if(val===false){delete S.marcas[k]}else{S.marcas[k]={valor:val!=null?val:(it.valor||0),em:hoje(),ts:Date.now()}}save();render()}
 document.addEventListener('click',ev=>{const b=ev.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,id=b.dataset.id,v=b.dataset.v;
- if(a==='go'){ui.tela=b.dataset.t;ui.edit=null;ui.dedit=null;ui.erro='';render()}
+ if(a==='go'){ui.tela=b.dataset.t;ui.edit=null;ui.dedit=null;ui.erro='';ui.fab=false;ui.volta=null;ui.conf=false;render()}
  else if(a==='ciclo'){ui.ciclo=+v;render()}
  else if(a==='mes'){ui.ym=ymAdd(ui.ym,+v);render()}
+ else if(a==='fab'){ui.fab=!ui.fab;render()}
+ else if(a==='novol'){ui.fab=false;ui.volta=ui.tela;ui.lanc={tipo:v};ui.tela='lanc';ui.erro='';render()}
+ else if(a==='novof'){ui.fab=false;ui.volta=ui.tela;ui.tela='itens';ui.edit='novo';ui.erro='';render()}
+ else if(a==='novoo'){ui.fab=false;ui.tela='futuro';ui.erro='';render();const f=document.getElementById('d-nome');if(f){f.scrollIntoView({block:'center'});f.focus()}}
+ else if(a==='ledit'){ui.volta=ui.tela;ui.lanc={id};ui.tela='lanc';ui.erro='';render()}
+ else if(a==='fedit'){ui.volta=ui.tela;ui.tela='itens';ui.edit=id;ui.erro='';render()}
+ else if(a==='ltipo'){const n=document.getElementById('l-nome').value,vv=document.getElementById('l-valor').value,dd=document.getElementById('l-data').value;
+  if(ui.lanc.id){S.extras.find(e=>e.id===ui.lanc.id).tipo=v;save()}else ui.lanc.tipo=v;render();document.getElementById('l-nome').value=n;document.getElementById('l-valor').value=vv;document.getElementById('l-data').value=dd}
+ else if(a==='lcancel'){ui.tela=ui.volta||'mes';ui.erro='';render()}
+ else if(a==='lexcluir'){S.extras=S.extras.filter(x=>x.id!==ui.lanc.id);ui.tela=ui.volta||'mes';save();render()}
+ else if(a==='lsalvar'){const n=document.getElementById('l-nome').value.trim(),val=num(document.getElementById('l-valor').value),dt=document.getElementById('l-data').value||hoje();
+  if(!n){ui.erro='Diga o que foi.';return render()}if(!val||val<=0){ui.erro='Informe o valor.';return render()}
+  if(ui.lanc.id)Object.assign(S.extras.find(e=>e.id===ui.lanc.id),{nome:n,valor:val,data:dt,ym:dt.slice(0,7)});
+  else S.extras.push({id:uid(),tipo:ui.lanc.tipo,ym:dt.slice(0,7),data:dt,ts:Date.now(),nome:n,valor:val});
+  ui.ym=dt.slice(0,7);ui.tela=ui.volta==='lanc'?'mes':(ui.volta||'mes');if(ui.tela!=='mes'&&ui.tela!=='futuro'&&ui.tela!=='dividas'&&ui.tela!=='parar')ui.tela='mes';ui.erro='';save();render()}
+ else if(a==='conf'){ui.conf=!ui.conf;render();const f=document.getElementById('conf');if(f)f.focus()}
+ else if(a==='confok'){const vv=num(document.getElementById('conf').value);if(vv==null){ui.conf=false;return render()}S.saldo=vv;S.saldo_em=hoje();S.saldo_ts=Date.now();ui.conf=false;save();render()}
  else if(a==='tog'){const on=!marca(ui.ym,id);let val=null;if(on){const inp=document.querySelector(`[data-in="real"][data-id="${id}"]`);val=inp?num(inp.value):null}setMarca(id,on?val:false)}
  else if(a==='extra'){const n=document.getElementById('x-nome').value.trim(),val=num(document.getElementById('x-valor').value);
   if(!n){ui.erro='Diga o que foi.';return render()}if(!val||val<=0){ui.erro='Informe o valor.';return render()}ui.erro='';
@@ -420,29 +452,29 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('[data-a]');if(
  else if(a==='adddes'){const n=document.getElementById('d-nome').value.trim();if(!n){ui.erro='Diga o que é.';return render()}ui.erro='';
   S.desejos.push({id:uid(),nome:n,valor:num(document.getElementById('d-valor').value),data:document.getElementById('d-data').value||'',feito:false});save();render()}
  else if(a==='comprei'){const d=S.desejos.find(x=>x.id===id),xid='dz'+id;
-  if(!d.feito){d.feito=true;d.feito_em=hoje();if(d.valor)S.extras.push({id:xid,ym:hoje().slice(0,7),data:hoje(),nome:'Lista: '+d.nome,valor:d.valor})}
+  if(!d.feito){d.feito=true;d.feito_em=hoje();if(d.valor)S.extras.push({id:xid,ym:hoje().slice(0,7),data:hoje(),ts:Date.now(),tipo:'s',nome:'Objetivo: '+d.nome,valor:d.valor})}
   else{d.feito=false;delete d.feito_em;S.extras=S.extras.filter(x=>x.id!==xid)}save();render()}
  else if(a==='dedit'){ui.dedit=id;ui.erro='';render()}
  else if(a==='dcancel'){ui.dedit=null;ui.erro='';render()}
  else if(a==='dexcluir'){S.desejos=S.desejos.filter(x=>x.id!==ui.dedit);ui.dedit=null;save();render()}
  else if(a==='dsalvar'){const n=document.getElementById('de-nome').value.trim();if(!n){ui.erro='Diga o que é.';return render()}
-  Object.assign(S.desejos.find(x=>x.id===ui.dedit),{nome:n,valor:num(document.getElementById('de-valor').value),data:document.getElementById('de-data').value||''});ui.dedit=null;ui.erro='';save();render()}
+  Object.assign(S.desejos.find(x=>x.id===ui.dedit),{nome:n,valor:num(document.getElementById('de-valor').value),data:document.getElementById('de-data').value||'',guardado:num(document.getElementById('de-g').value)||0});ui.dedit=null;ui.erro='';save();render()}
  else if(a==='edit'){ui.edit=id;ui.erro='';render()}
  else if(a==='novo'){ui.edit='novo';ui.erro='';render()}
- else if(a==='cancelar'){ui.edit=null;ui.erro='';render()}
- else if(a==='excluir'){S.itens=S.itens.filter(i=>i.id!==ui.edit);ui.edit=null;save();render()}
+ else if(a==='cancelar'){ui.edit=null;ui.erro='';if(ui.volta){ui.tela=ui.volta;ui.volta=null}render()}
+ else if(a==='excluir'){S.itens=S.itens.filter(i=>i.id!==ui.edit);ui.edit=null;if(ui.volta){ui.tela=ui.volta;ui.volta=null}save();render()}
  else if(a==='salvar'){const g=x=>document.getElementById(x).value;const nome=g('e-nome').trim(),dia=parseInt(g('e-dia'),10),ini=g('e-ini');
   if(!nome){ui.erro='Informe o nome.';return render()}if(!(dia>=1&&dia<=31)){ui.erro='Dia entre 1 e 31.';return render()}if(!ini){ui.erro='Informe quando começa.';return render()}
   const d={nome,valor:num(g('e-valor')),dia,tipo:g('e-tipo'),cat:g('e-cat'),ini,fim:g('e-fim')||null,cert:g('e-cert')};
   if(ui.edit==='novo')S.itens.push({id:uid(),nota:'',...d});else Object.assign(S.itens.find(i=>i.id===ui.edit),d);
-  ui.edit=null;ui.erro='';save();render()}
+  ui.edit=null;ui.erro='';if(ui.volta){ui.tela=ui.volta;ui.volta=null}save();render()}
  else if(a==='exportar'){const t=expS();navigator.clipboard.writeText(t).then(()=>{document.getElementById('bk').textContent='Dados copiados. Cole num arquivo ou numa nota.'}).catch(()=>{document.getElementById('bk').textContent='Não deu para copiar neste aparelho.'})}
  else if(a==='importar')document.getElementById('imp').click();
  else if(a==='sysave'){const u=document.getElementById('sy-url').value.trim();if(u&&!/^https:\/\/script\.google\.com\/.+\/exec$/.test(u)){syncInfo('Endereço inválido. Ele começa com https://script.google.com e termina em /exec.');return}
   if(u){LSet('sync.url',u);LSet('sync.at','0');LSet('sync.mt','0');syncInfo('Sincronizando...');syncNow()}else{try{localStorage.removeItem('sync.url')}catch(e){}syncInfo('Desligado.')}}
  else if(a==='synow'){syncInfo('Sincronizando...');syncNow()}
  else if(a==='sx'){S.sexta=S.sexta||{};const w=S.sexta[id]=S.sexta[id]||{};w[v]=!w[v];save();render()}
- else if(a==='sst'){const d=S.serasa.find(x=>x.id===id),it=d.plano&&S.itens.find(i=>i.id===d.plano);if(it){const kk=mk(it.ini,it.id);if(v==='quitada'&&!marca(it.ini,it.id))S.marcas[kk]={valor:d.oferta,em:hoje(),auto:1};else if(v!=='quitada'&&S.marcas[kk]&&S.marcas[kk].auto)delete S.marcas[kk]}d.status=v;save();render()}
+ else if(a==='sst'){const d=S.serasa.find(x=>x.id===id),it=d.plano&&S.itens.find(i=>i.id===d.plano);if(it){const kk=mk(it.ini,it.id);if(v==='quitada'&&!marca(it.ini,it.id))S.marcas[kk]={valor:d.oferta,em:hoje(),ts:Date.now(),auto:1};else if(v!=='quitada'&&S.marcas[kk]&&S.marcas[kk].auto)delete S.marcas[kk]}d.status=v;save();render()}
  else if(a==='sof'){const d=S.serasa.find(x=>x.id===document.getElementById('s-sel').value),val=num(document.getElementById('s-of').value);if(d&&val>0){d.oferta=val;S.serasa_em=hoje();const it=d.plano&&S.itens.find(i=>i.id===d.plano);if(it)it.valor=val;save();render()}}
  else if(a==='colar'){try{const j=JSON.parse(document.getElementById('colar').value);if(!Array.isArray(j.itens))throw 0;S=impP(j);migrar();migrar2();migrar3();migrar4();migrar5();migrar6();migrar7();save();render()}catch(e){document.getElementById('bk').textContent='Dados inválidos. Copie de novo e cole tudo.'}}
 });
@@ -450,7 +482,7 @@ document.addEventListener('change',ev=>{const t=ev.target;
  if(t.id==='imp'){const f=t.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const j=JSON.parse(r.result);if(!Array.isArray(j.itens))throw 0;S=impP(j);migrar();migrar2();migrar3();migrar4();migrar5();migrar6();migrar7();save();render()}catch(e){document.getElementById('bk').textContent='Arquivo inválido.'}};r.readAsText(f);return}
  const k=t.dataset&&t.dataset.in;if(!k)return;
  if(k==='saldo'){const v=num(t.value);if(v!=null){S.saldo=v;S.saldo_em=hoje();S.saldo_ts=Date.now()}}
- else if(k==='real'){const v=num(t.value),id=t.dataset.id;if(v!=null){S.marcas[mk(ui.ym,id)]={valor:v,em:hoje()}}}
+ else if(k==='real'){const v=num(t.value),id=t.dataset.id;if(v!=null){const o=S.marcas[mk(ui.ym,id)];S.marcas[mk(ui.ym,id)]={valor:v,em:hoje(),ts:o&&o.ts||Date.now()}}}
  else if(k==='reserva'){const v=num(t.value);S.reserva.guardado=v==null?0:v}
  else if(k==='dval'){const o=S.desejos.find(x=>x.id===t.dataset.id);o.valor=num(t.value)}
  else if(k==='resmes'){const it=S.itens.find(i=>i.id==='reserva');it.valor=num(t.value);if(it.valor!=null)it.cert='confirmado'}
