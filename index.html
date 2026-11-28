@@ -361,7 +361,11 @@ function telaParar(){
  <div class="line"><span>Dezembro com R$ 0</span><span class="vl" style="color:${dez?'var(--bad)':'var(--ok)'}">${brl0(dez)}</span></div>
  <div class="line"><span>30 dias seguidos</span><span class="vl">${Math.min(d,30)} de 30</span></div><div class="bar"><i style="width:${Math.min(100,Math.round(d/30*100))}%;background:var(--ok)"></i></div>
  <div class="line" style="margin-top:6px"><span>90 dias e R$ 1.360</span><span class="vl">${Math.min(d,90)} de 90</span></div><div class="bar"><i style="width:${Math.min(100,Math.round(d/90*100))}%;background:var(--ok)"></i></div></section>
- <a class="btn hi" href="${MACONHA}" style="display:flex;align-items:center;justify-content:center;text-decoration:none">Abrir plano completo e registrar</a></div>
+ ${(()=>{const SX=S.sexta||{},dt=new Date(hoje()+'T12:00');dt.setDate(dt.getDate()+((5-dt.getDay()+7)%7));const f=dt.getFullYear()+'-'+p2(dt.getMonth()+1)+'-'+p2(dt.getDate()),w=SX[f]||{};
+  const PS=[['a','15 min no app: saldo, contas e aba Parar'],['b','Sair de casa ou ligar para alguém'],['c','Sexta fechada sem compra']];
+  const ok=Object.values(SX).filter(x=>x.c).length;
+  return `<section class="tile"><h2 class="sec">Ritual de sexta <small>${f.slice(8)}/${f.slice(5,7)}</small></h2>${PS.map(([k,n])=>`<div class="row" style="min-height:48px"><input type="checkbox" ${w[k]?'checked':''} data-a="sx" data-id="${f}" data-v="${k}" aria-label="${n}"><span class="mid"><span class="nm" style="white-space:normal">${n}</span></span></div>`).join('')}<p class="note" style="margin-top:6px">Sextas fechadas sem compra: <b>${ok}</b></p></section>`})()}
+ <a class="btn hi" href="${MACONHA}\" style="display:flex;align-items:center;justify-content:center;text-decoration:none">Abrir plano completo e registrar</a></div>
  <div class="col"><section class="tile"><h2 class="sec">Gasto por mês <small>total ${brl0(tot)}</small></h2>${meses.map(([m,v])=>`<div class="line"><span style="width:52px;font-weight:700">${m}</span><div class="bar" style="flex:1"><i style="width:${Math.round(v/mx*100)}%;background:${v>300?'var(--bad)':'var(--acc)'}"></i></div><span class="vl" style="width:76px;text-align:right">${brl0(v)}</span></div>`).join('')}
  <p class="note" style="margin-top:8px">Com esse valor, daria para quitar 5 das 6 dívidas do Serasa (todas menos a do cartão Pan, R$ 2.656).</p></section></div>`)}
 function render(){const T={pagar:telaPagar,parar:telaParar,resumo:telaResumo,rumo:telaRumo,metas:telaMetas,serasa:telaSerasa,itens:telaItens};document.getElementById('app').innerHTML=T[ui.tela]()}
@@ -399,6 +403,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('[data-a]');if(
   ui.edit=null;ui.erro='';save();render()}
  else if(a==='exportar'){const t=JSON.stringify(S);navigator.clipboard.writeText(t).then(()=>{document.getElementById('bk').textContent='Dados copiados. Cole num arquivo ou numa nota.'}).catch(()=>{document.getElementById('bk').textContent='Não deu para copiar neste aparelho.'})}
  else if(a==='importar')document.getElementById('imp').click();
+ else if(a==='sx'){S.sexta=S.sexta||{};const w=S.sexta[id]=S.sexta[id]||{};w[v]=!w[v];save();render()}
  else if(a==='sst'){const d=S.serasa.find(x=>x.id===id);d.status=v;if(v==='quitada'&&d.plano){const it=S.itens.find(i=>i.id===d.plano);if(it&&!marca(it.ini,it.id))S.marcas[mk(it.ini,it.id)]={valor:d.oferta,em:hoje()}}save();render()}
  else if(a==='sof'){const d=S.serasa.find(x=>x.id===document.getElementById('s-sel').value),val=num(document.getElementById('s-of').value);if(d&&val>0){d.oferta=val;S.serasa_em=hoje();const it=d.plano&&S.itens.find(i=>i.id===d.plano);if(it)it.valor=val;save();render()}}
  else if(a==='colar'){try{const j=JSON.parse(document.getElementById('colar').value);if(!Array.isArray(j.itens))throw 0;S=j;migrar();migrar2();migrar3();migrar4();migrar5();migrar6();migrar7();save();render()}catch(e){document.getElementById('bk').textContent='Dados inválidos. Copie de novo e cole tudo.'}}
