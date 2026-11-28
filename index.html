@@ -312,9 +312,9 @@ function telaItens(){
  const g=([k,n])=>`<section class="tile"><h2 class="sec">${n}</h2>${S.itens.filter(i=>i.cat===k).map(i=>`<button class="row" style="width:100%;background:none;border:0;border-bottom:1px solid var(--line);text-align:left;color:inherit;font:inherit;cursor:pointer" data-a="edit" data-id="${i.id}"><span class="mid"><span class="nm">${esc(i.nome)}</span><span class="sb">Dia ${i.dia} · ${ymTxt(i.ini)}${i.fim?(i.fim===i.ini?'':' a '+ymTxt(i.fim)):' em diante'} ${tagCert(i)}</span></span><span class="vl">${i.valor==null?'[a informar]':brl(i.valor)}</span></button>`).join('')||'<p class="note">Nada.</p>'}</section>`;
  return shell('Tudo que entra e sai','Contas',`<div class="col">${grp.slice(0,3).map(g).join('')}</div><div class="col">${grp.slice(3).map(g).join('')}</div><div class="col">
  <button class="btn hi" data-a="novo">Nova conta ou entrada</button>
- <section class="tile"><h2 class="sec">Backup</h2><div class="g2"><button class="btn ghost" data-a="exportar">Copiar dados</button><button class="btn ghost" data-a="importar">Importar</button></div><input id="imp" type="file" accept="application/json" hidden><div class="field" style="margin-top:10px"><label for="colar">Ou cole aqui os dados copiados</label><input id="colar" placeholder="Cole e toque em Restaurar"></div><button class="btn ghost" style="margin-top:8px" data-a="colar">Restaurar dados colados</button><p class="note" style="margin-top:8px" id="bk">${LS('sync.url')?'Também ficam na sua planilha do Google.':'Os dados ficam só neste aparelho.'} Copie os dados 1 vez por mês e guarde numa nota.</p></section>
- <section class="tile"><h2 class="sec">Celular e PC iguais</h2><p class="note">Cole o endereço da sua planilha (o link do Apps Script que termina em /exec). Faça isso em cada aparelho.</p>
- <div class="field" style="margin-top:8px"><label for="sy-url">Endereço da planilha</label><input id="sy-url" placeholder="https://script.google.com/macros/s/.../exec" value="${esc(LS('sync.url')||'')}"></div>
+ <section class="tile"><h2 class="sec">Backup</h2><div class="g2"><button class="btn ghost" data-a="exportar">Copiar dados</button><button class="btn ghost" data-a="importar">Importar</button></div><input id="imp" type="file" accept="application/json" hidden><div class="field" style="margin-top:10px"><label for="colar">Ou cole aqui os dados copiados</label><input id="colar" placeholder="Cole e toque em Restaurar"></div><button class="btn ghost" style="margin-top:8px" data-a="colar">Restaurar dados colados</button><p class="note" style="margin-top:8px" id="bk">${LS('sync.url')?'Também ficam salvos na sua conta Google.':'Os dados ficam só neste aparelho.'} Copie os dados 1 vez por mês e guarde numa nota.</p></section>
+ <section class="tile"><h2 class="sec">Celular e PC iguais</h2><p class="note">Cole o link do seu Apps Script (termina em /exec). Faça isso em cada aparelho.</p>
+ <div class="field" style="margin-top:8px"><label for="sy-url">Link do Apps Script</label><input id="sy-url" placeholder="https://script.google.com/macros/s/.../exec" value="${esc(LS('sync.url')||'')}"></div>
  <div class="g2" style="margin-top:8px"><button class="btn ghost" data-a="sysave">Salvar e sincronizar</button><button class="btn ghost" data-a="synow">Sincronizar agora</button></div>
  <p class="note" style="margin-top:8px" id="sy">${LS('sync.url')?(syncMsg||'Ligado.'):'Desligado: cada aparelho tem os próprios dados.'}</p></section></div>`)}
 function telaEdit(){
@@ -390,7 +390,7 @@ async function syncNow(){const url=LS('sync.url');if(!url)return;
    LSet(KEY,JSON.stringify(S));LSet('sync.at',R.upd);LSet('sync.mt',R.upd);render()}
   else if(!R.data||mt>at){const upd=mt||Date.now();const w=await fetch(url,{method:'POST',body:JSON.stringify({upd,data:JSON.parse(expS())})});const o=await w.json();if(!o.ok)throw 0;LSet('sync.at',upd);LSet('sync.mt',upd)}
   syncInfo('Sincronizado às '+new Date().toTimeString().slice(0,5)+'.')}
- catch(e){syncInfo('Sem conexão com a planilha. Salvo neste aparelho, tenta de novo depois.')}}
+ catch(e){syncInfo('Sem conexão com a nuvem. Salvo neste aparelho, tenta de novo depois.')}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')syncNow()});
 
 // ---- eventos ----
