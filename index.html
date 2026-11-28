@@ -45,8 +45,8 @@ h1{font-weight:800;font-size:28px;line-height:32px;letter-spacing:-.03em;margin:
 .seg{display:flex;gap:8px}
 .seg button{flex:1;min-height:42px;background:var(--chip);border:0;border-radius:999px;font:600 13.5px "Plus Jakarta Sans";color:var(--soft);cursor:pointer}
 .seg .on{background:var(--navy);color:#fff}
-.nav{margin:0 12px 12px;height:68px;border-radius:24px;background:var(--side);border:1px solid var(--tile-line);box-shadow:var(--shadow);display:grid;grid-template-columns:repeat(7,minmax(0,1fr));align-items:center;flex:none;padding:0 4px}
-.nav button{display:flex;flex-direction:column;align-items:center;gap:3px;min-height:54px;justify-content:center;margin:0 1px;font-size:10px!important;background:none;border:0;border-radius:12px;color:var(--soft);font:600 11px "Plus Jakarta Sans";cursor:pointer}
+.nav{margin:0 12px 12px;height:68px;border-radius:24px;background:var(--side);border:1px solid var(--tile-line);box-shadow:var(--shadow);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-items:center;flex:none;padding:0 4px}
+.nav button{display:flex;flex-direction:column;align-items:center;gap:3px;min-height:54px;justify-content:center;margin:0 2px;background:none;border:0;border-radius:12px;color:var(--soft);font:600 11px "Plus Jakarta Sans";cursor:pointer}
 .nav b{font-weight:inherit}.nav .nl{display:none}
 .nav button.on{color:var(--acc);background:var(--chip)}
 .field{display:flex;flex-direction:column;gap:5px}
@@ -137,7 +137,7 @@ const SEED=()=>({
  ],
  verObj:false
 });
-let S,canSave=true,ui={tela:'pagar',ym:null,ciclo:null,edit:null,dedit:null,erro:''};
+let S,canSave=true,ui={tela:'mes',ym:null,ciclo:null,edit:null,dedit:null,erro:''};
 const p2=n=>String(n).padStart(2,'0');
 const hoje=()=>{const d=new Date();return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())};
 const ymAdd=(ym,n)=>{let[a,m]=ym.split('-').map(Number);m+=n;a+=Math.floor((m-1)/12);m=((m-1)%12+12)%12+1;return a+'-'+p2(m)};
@@ -226,9 +226,9 @@ function resumoMes(ym){
 // ---- telas ----
 const ICON={pagar:'<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h4"/>',resumo:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',rumo:'<path d="M4 19l5-6 4 3 7-9"/><path d="M15 7h5v5"/>',metas:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/>',itens:'<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',config:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',parar:'<circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/>',serasa:'<path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6l8-3z"/><path d="M9 12l2 2 4-4"/>'};
 const svg=k=>`<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[k]}</svg>`;
-const NAVS=[['pagar','Mês'],['resumo','Balanço'],['rumo','Rumo'],['metas','Desejos'],['serasa','Serasa'],['parar','Parar'],['itens','Contas']];
-const nav=()=>`<nav class="nav" aria-label="Principal">${NAVS.map(([k,n])=>`<button data-a="go" data-t="${k}" class="${ui.tela===k?'on':''}">${svg(k)}<span>${k==='pagar'?'<b class="nl">Meu mês</b><b class="sn">Mês</b>':n}</span></button>`).join('')}</nav>`;
-const shell=(eb,h,body)=>`<header class="top"><div class="tt"><div class="eyebrow">${eb}</div><h1>${h}</h1></div><button class="gear ${ui.tela==='config'?'on':''}" data-a="go" data-t="config" aria-label="Configurações" title="Configurações">${svg('config')}</button></header><main class="body">${canSave?'':'<p class="err">Este navegador não deixa salvar. Copie os dados em Configurações (engrenagem no topo).</p>'}${body}</main>${nav()}`;
+const NAVS=[['mes','Mês','pagar'],['futuro','Futuro','rumo'],['dividas','Dívidas','serasa'],['parar','Parar','parar']];
+const nav=()=>`<nav class="nav" aria-label="Principal">${NAVS.map(([k,n,ic])=>`<button data-a="go" data-t="${k}" class="${ui.tela===k?'on':''}">${svg(ic)}<span>${n}</span></button>`).join('')}</nav>`;
+const shell=(eb,h,body)=>ui.raw?body:`<header class="top"><div class="tt"><div class="eyebrow">${eb}</div><h1>${h}</h1></div><button class="gear ${ui.tela==='config'||ui.tela==='itens'?'on':''}" data-a="go" data-t="config" aria-label="Configurações" title="Configurações">${svg('config')}</button></header><main class="body">${canSave?'':'<p class="err">Este navegador não deixa salvar. Copie os dados em Configurações (engrenagem no topo).</p>'}${body}</main>${nav()}`;
 const tagCert=it=>it.cert==='confirmado'?'':`<span class="pill ${it.cert==='a confirmar'?'warn':''}">${it.cert}</span>`;
 const mesSel=()=>`<div class="g2"><button class="btn ghost" data-a="mes" data-v="-1">‹ ${ymTxt(ymAdd(ui.ym,-1))}</button><button class="btn ghost" data-a="mes" data-v="1">${ymTxt(ymAdd(ui.ym,1))} ›</button></div>`;
 
@@ -257,14 +257,13 @@ function telaResumo(){
  const cats={};r.its.filter(i=>i.tipo==='s').forEach(i=>{const m=marca(ym,i.id);if(m)cats[i.cat]=r2((cats[i.cat]||0)+m.valor)});
  if(r.extras.length)cats['Fora do plano']=r2(r.extras.reduce((s,x)=>s+x.valor,0));
  const cl=Object.entries(cats).sort((a,b)=>b[1]-a[1]),mx=cl.length?cl[0][1]:1;
- return shell('Previsto e realizado','Balanço de '+MESN[+ym.slice(5)-1].toLowerCase(),`<div class="col">${mesSel()}
- <section class="tile"><div class="line"><span class="sb" style="flex:1"></span><span class="sb" style="width:96px;text-align:right">Previsto</span><span class="sb" style="width:96px;text-align:right">Realizado</span></div>
+ return shell('Previsto e realizado','Balanço de '+MESN[+ym.slice(5)-1].toLowerCase(),`<div class="col">
+ <section class="tile"><h2 class="sec">Balanço do mês</h2><div class="line"><span class="sb" style="flex:1"></span><span class="sb" style="width:96px;text-align:right">Previsto</span><span class="sb" style="width:96px;text-align:right">Realizado</span></div>
  <div class="line"><span style="flex:1;font-weight:600">Entrou</span><span style="width:96px;text-align:right">${brl0(r.prevE)}</span><span style="width:96px;text-align:right;font-weight:700">${brl0(r.realE)}</span></div>
  <div class="line"><span style="flex:1;font-weight:600">Saiu</span><span style="width:96px;text-align:right">${brl0(r.prevS)}</span><span style="width:96px;text-align:right;font-weight:700">${brl0(r.realS)}</span></div>
  <div class="line" style="border-top:1px solid var(--line)"><span style="flex:1;font-weight:700">Sobrou</span><span style="width:96px;text-align:right;color:${sp<0?'var(--bad)':'var(--ok)'}">${brl0(sp)}</span><span class="num" style="width:96px;text-align:right;font-size:17px;color:${sr<0?'var(--bad)':'var(--ok)'}">${brl0(sr)}</span></div>
  <p class="note">Realizado conta só o que você marcou e os gastos fora do plano.</p></section>
- <section class="tile"><h2 class="sec">Fora do plano <small>${brl(r.extras.reduce((s,x)=>s+x.valor,0))}</small></h2>${r.extras.length?r.extras.map(x=>`<div class="row"><span class="mid"><span class="nm">${esc(x.nome)}</span><span class="sb">${x.data.slice(8)}/${x.data.slice(5,7)}</span></span><span class="vl">${brl(x.valor)}</span><button class="btn ghost" style="width:44px;min-height:36px" data-a="delx" data-id="${x.id}" aria-label="Apagar ${esc(x.nome)}">×</button></div>`).join(''):'<p class="note">Nada registrado. Se gastou e não registrou, o resumo mente.</p>'}</section></div>
- <div class="col"><section class="tile"><h2 class="sec">Saiu por categoria</h2>${cl.length?cl.map(([k,v])=>`<div class="line"><span>${k}</span><span style="font-weight:700">${brl(v)}</span></div><div class="bar"><i style="width:${Math.round(v/mx*100)}%;${k==='Fora do plano'?'background:var(--bad)':''}"></i></div>`).join(''):'<p class="note">Nada pago ainda neste mês. Marque as contas em Meu mês.</p>'}</section></div>`)}
+ <section class="tile"><h2 class="sec">Saiu por categoria</h2>${cl.length?cl.map(([k,v])=>`<div class="line"><span>${k}</span><span style="font-weight:700">${brl(v)}</span></div><div class="bar"><i style="width:${Math.round(v/mx*100)}%;${k==='Fora do plano'?'background:var(--bad)':''}"></i></div>`).join(''):'<p class="note">Nada pago ainda neste mês. Marque as contas em Meu mês.</p>'}</section></div>`)}
 
 function telaRumo(){
  const P=projecao(),dez=fimMes(P,'2026-12'),ok=saidaVermelho(P),ud=ultimaDivida(),dv=dividaRestante(),tot=r2(Object.values(dv).reduce((s,v)=>s+v,0));
@@ -277,7 +276,7 @@ function telaRumo(){
  <section class="tile"><div class="eyebrow">2026 fecha em</div><div class="ans" style="color:${dez<0?'var(--bad)':'var(--ok)'}">${dez==null?'—':brl(dez)}</div><p class="note">${dez==null?'':dez<0?'No vermelho. O 13º e as férias não bastam com os gastos atuais.':(ok&&ok>'2027-01'?'Positivo, se nada sair do plano. Mas o salário menor de janeiro te leva de volta ao cheque especial até '+ymTxt(ymAdd(ok,-1))+'. Guarde a sobra de dezembro.':'Fora do vermelho, se nada sair do plano.')}</p></section>
  <div class="g2"><div class="tile" style="padding:14px 16px"><div class="eyebrow">Sai do vermelho de vez</div><div class="num">${ok?ymTxt(ok):'depois de dez/27'}</div></div><div class="tile" style="padding:14px 16px"><div class="eyebrow">Dívidas zeradas</div><div class="num">${ud?ymTxt(ymAdd(ud,1)):'—'}</div></div></div>
  <p class="sand" style="margin:0">Ponto mais apertado: ${brl(minC.saldo)} em ${ymTxt(minC.ym)} (${minC.c===1?'começo do mês':'dia 15/16'}). Limite do cheque especial: ${brl0(LIMITE)}.</p>
- <section class="tile"><h2 class="sec">Dívidas que faltam <small>${brl(tot)}</small></h2>${Object.entries(dv).map(([k,v])=>`<div class="line"><span>${esc(k)}</span><span style="font-weight:700">${brl(v)}</span></div>`).join('')}<div class="line"><span>Cheque especial hoje</span><span style="font-weight:700">${brl(Math.max(0,-S.saldo))}</span></div></section>
+ 
  <p class="note">A previsão supõe zero gasto fora do plano. Cada R$ 100 em maconha ou bar sai direto do saldo de cada mês desta lista.</p></div>
  <div class="col"><section class="tile"><h2 class="sec">Mês a mês <small>saldo no fim</small></h2>${meses.map((m,i)=>{const v=vals[i],w=Math.round(Math.abs(v)/mx*50);return `<div class="tl"><span style="font-weight:700">${ymTxt(m)}</span><div><div class="b"><i style="${v<0?`right:50%;width:${w}%;background:var(--bad)`:`left:50%;width:${w}%;background:var(--ok)`}"></i></div><div class="sb">entra +${brl0(es(m,'e'))} · sai −${brl0(es(m,'s'))}${tag[m]?' · '+tag[m]:''}</div></div><span style="text-align:right;font-weight:800;color:${v<0?'var(--bad)':'var(--ok)'}">${brl0(v)}</span></div>`}).join('')}<p class="note" style="margin-top:8px">Saldo fim já soma o saldo de hoje e tudo o que ainda não foi marcado.</p></section></div>`)}
 
@@ -310,10 +309,11 @@ function telaItens(){
  if(ui.edit)return telaEdit();
  const grp=[['Renda','Entradas'],['Casa','Casa'],['Fixo','Fixos'],['Dia a dia','Dia a dia'],['Cartão','Cartão'],['Reserva','Reserva'],['Dívida','Dívidas']];
  const g=([k,n])=>`<section class="tile"><h2 class="sec">${n}</h2>${S.itens.filter(i=>i.cat===k).map(i=>`<button class="row" style="width:100%;background:none;border:0;border-bottom:1px solid var(--line);text-align:left;color:inherit;font:inherit;cursor:pointer" data-a="edit" data-id="${i.id}"><span class="mid"><span class="nm">${esc(i.nome)}</span><span class="sb">Dia ${i.dia} · ${ymTxt(i.ini)}${i.fim?(i.fim===i.ini?'':' a '+ymTxt(i.fim)):' em diante'} ${tagCert(i)}</span></span><span class="vl">${i.valor==null?'[a informar]':brl(i.valor)}</span></button>`).join('')||'<p class="note">Nada.</p>'}</section>`;
- return shell('Tudo que entra e sai','Contas',`<div class="col">${grp.slice(0,3).map(g).join('')}</div><div class="col">${grp.slice(3).map(g).join('')}</div><div class="col">
+ return shell('Configurações','Contas fixas',`<div class="col">${grp.slice(0,3).map(g).join('')}</div><div class="col">${grp.slice(3).map(g).join('')}</div><div class="col">
  <button class="btn hi" data-a="novo">Nova conta ou entrada</button></div>`)}
 function telaConfig(){
- return shell('Sincronização, planilha e backup','Configurações',`<div class="col">
+ return shell('Contas fixas, sincronização e backup','Configurações',`<div class="col">
+ <section class="tile"><h2 class="sec">Contas fixas</h2><p class="note">Salário, aluguel, cartão, parcelas: tudo que se repete todo mês.</p><button class="btn hi" style="margin-top:10px" data-a="go" data-t="itens">Ver e editar contas fixas</button></section>
  <section class="tile"><h2 class="sec">Celular e PC iguais</h2><p class="note">Cole o link de sincronização (está na planilha, botão abaixo). Faça isso uma vez em cada aparelho.</p>
  <div class="field" style="margin-top:8px"><label for="sy-url">Link do Apps Script</label><input id="sy-url" placeholder="https://script.google.com/macros/s/.../exec" value="${esc(LS('sync.url')||'')}"></div>
  <div class="g2" style="margin-top:8px"><button class="btn ghost" data-a="sysave">Salvar e sincronizar</button><button class="btn ghost" data-a="synow">Sincronizar agora</button></div>
@@ -382,7 +382,13 @@ function telaParar(){
  <a class="btn hi" href="${MACONHA}\" style="display:flex;align-items:center;justify-content:center;text-decoration:none">Abrir plano completo e registrar</a></div>
  <div class="col"><section class="tile"><h2 class="sec">Gasto por mês <small>total ${brl0(tot)}</small></h2>${meses.map(([m,v])=>`<div class="line"><span style="width:52px;font-weight:700">${m}</span><div class="bar" style="flex:1"><i style="width:${Math.round(v/mx*100)}%;background:${v>300?'var(--bad)':'var(--acc)'}"></i></div><span class="vl" style="width:76px;text-align:right">${brl0(v)}</span></div>`).join('')}
  <p class="note" style="margin-top:8px">Com esse valor, daria para quitar 5 das 6 dívidas do Serasa (somam R$ 2.656; só fica de fora a do cartão Pan).</p></section></div>`)}
-function render(){const T={pagar:telaPagar,parar:telaParar,resumo:telaResumo,rumo:telaRumo,metas:telaMetas,serasa:telaSerasa,itens:telaItens,config:telaConfig};document.getElementById('app').innerHTML=T[ui.tela]()}
+function blocoDividas(){const dv=dividaRestante(),tot=r2(Object.values(dv).reduce((s,v)=>s+v,0)),ud=ultimaDivida();
+ return `<div class="col"><section class="tile"><h2 class="sec">Parcelas e acordos no plano <small>${brl(tot)}</small></h2>${Object.entries(dv).map(([k,v])=>`<div class="line"><span>${esc(k)}</span><span style="font-weight:700">${brl(v)}</span></div>`).join('')}<div class="line"><span>Cheque especial hoje</span><span style="font-weight:700">${brl(Math.max(0,-S.saldo))}</span></div><p class="note" style="margin-top:8px">Parcelas cadastradas em Contas fixas (engrenagem). ${ud?'A última termina em '+ymTxt(ud)+'.':''}</p></section></div>`}
+const corpo=f=>{ui.raw=true;try{return f()}finally{ui.raw=false}};
+function telaMes(){return shell(`${MESN[+ui.ym.slice(5)-1]} de ${ui.ym.slice(0,4)}`,'Meu mês',corpo(telaPagar)+corpo(telaResumo))}
+function telaFuturo(){if(ui.dedit)return telaDEdit();return shell('Previsão, desejos e reserva','Futuro',corpo(telaRumo)+corpo(telaMetas))}
+function telaDividas(){return shell('Serasa, acordos e parcelas','Dívidas',corpo(telaSerasa)+blocoDividas())}
+function render(){const T={mes:telaMes,futuro:telaFuturo,dividas:telaDividas,pagar:telaPagar,parar:telaParar,resumo:telaResumo,rumo:telaRumo,metas:telaMetas,serasa:telaSerasa,itens:telaItens,config:telaConfig};document.getElementById('app').innerHTML=T[ui.tela]()}
 
 // ---- sincronizar com a planilha do Google (Apps Script) ----
 const LS=k=>{try{return localStorage.getItem(k)}catch(e){return null}},LSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
